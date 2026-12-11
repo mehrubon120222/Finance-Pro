@@ -1,6 +1,6 @@
 # FinancePro
 
-A web accounting app for small businesses, in English, Russian and Tajik. It has a chart of accounts with opening balances, a multi-line general journal (edit and reverse), general ledger, trial balance, financial statements, budgets, invoices and bills with VAT, due dates and an aging report, period locking, a visual dashboard, a profile and wallet, Excel import/export, and encrypted backups.
+A web accounting app for small businesses, in English, Russian and Tajik. It has a chart of accounts with opening balances, a multi-line general journal (edit and reverse), general ledger, trial balance, financial statements, budgets, invoices and bills with VAT, due dates and an aging report, period locking, a visual dashboard, a profile and wallet, Excel import/export (exports look like the tables on screen, in the chosen language), and encrypted backups.
 
 Each user has a private account. Data is stored in Supabase with row-level security, so users can only ever read their own records.
 
@@ -10,7 +10,7 @@ Each user has a private account. Data is stored in Supabase with row-level secur
 |---|---|
 | `index.html` | The whole app (frontend) |
 | `schema.sql` | Database setup for Supabase (backend). Safe to run more than once |
-| `supabase.js`, `xlsx.full.min.js` | Libraries, kept in the repo so the app needs no outside servers |
+| `supabase.js`, `xlsx.min.js`, `cpexcel.js` | Libraries, kept in the repo so the app needs no outside servers (`xlsx.min.js` is xlsx-js-style, Apache-2.0, see `LICENSE-xlsx-js-style`) |
 
 ## Setup
 
