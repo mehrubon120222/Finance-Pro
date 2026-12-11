@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FinancePro | Financial Management System</title>
+<meta name="claude:search" content="FinancePro is a browser accounting app with chart of accounts, journal, ledger, trial balance, financial statements, budgets, invoices, a profile and a personal wallet. It switches between English and Russian, imports and exports Excel files and filters by date. Includes cloud accounts with email sign in, password reset, automatic cloud saving and password-encrypted backup files. Similar to a small bookkeeping or ERP tool.">
+<script>window.FP_CONFIG={url:"https://ytgokgauunfqonajsaqd.supabase.co",key:"sb_publishable_ZCKxAXCjRgy7Z2iVGnC6Pg_WtjbfkhV"};</script>
+<script src="supabase.js"></script>
+<script src="xlsx.full.min.js"></script>
+<style>
+:root{--hd:#17365d;--navy:#17365d;--blue:#2874a6;--bg:#f3f5f8;--w:#fff;--text:#263449;--muted:#718096;--green:#16865b;--red:#c0392b;--border:#e1e6ed;--hi:#e9f1fa;--th:#f4f7fa;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#10161f;--w:#1a2330;--text:#e2e8f0;--muted:#94a3b8;--border:#2c3a4d;--hi:#243448;--th:#202c3b;--navy:#8dbdee;--green:#3fc08b;--red:#ef6b5b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--hd);color:#fff;padding:14px 25px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:24px}header p{margin:4px 0 0;color:#d6e2f0;font-size:13px}
+.hb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hb button{white-space:nowrap}
+.hb button{background:rgba(255,255,255,.15)}
+.hb .on{font-weight:bold;text-decoration:underline}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.layout{display:flex;min-height:calc(100vh - 85px)}
+aside{width:230px;background:var(--w);padding:18px 12px;border-right:1px solid var(--border)}
+nav button{display:block;width:100%;text-align:left;background:transparent;color:var(--text);margin:3px 0;padding:12px}
+nav button.active,nav button:hover{background:var(--hi);color:var(--navy)}
+main{flex:1;padding:25px;min-width:0;max-width:1500px}
+.page{display:none}.page.active{display:block}
+h2,h3{color:var(--navy)}h2{margin-top:0}
+.muted{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:20px 0}
+.card,.panel{background:var(--w);border-radius:10px;padding:18px;border:1px solid var(--border)}
+.card small{color:var(--muted)}.card strong{display:block;font-size:22px;margin-top:10px;overflow-wrap:anywhere}
+.green{color:var(--green)}.red{color:var(--red)}
+.panel{margin:16px 0;overflow-x:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+form{display:flex;flex-wrap:wrap;gap:9px;align-items:end}
+.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:145px}
+label{font-size:12px;color:var(--muted)}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:5px;background:var(--w);color:var(--text);font:inherit}
+button{border:0;border-radius:5px;padding:10px 15px;background:var(--hd);color:#fff;cursor:pointer;font:inherit}
+button:hover{opacity:.88}button.secondary{background:#60758e}button.danger{background:#c0392b}button.small{padding:6px 9px;font-size:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.toolbar input,.toolbar select{max-width:200px}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--border);font-size:13px}
+th{background:var(--th);color:var(--navy)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.total td{font-weight:bold;background:var(--th)}
+.tag{padding:5px 9px;border-radius:4px;background:var(--hi);font-size:13px;display:inline-block;margin:2px}
+.hidden{display:none!important}
+.notice{padding:12px;background:var(--hi);border-radius:6px;margin:12px 0;font-size:13px}
+.error{color:var(--red)}.success{color:var(--green)}
+.progress{height:9px;background:var(--border);border-radius:8px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--blue)}
+.who{display:flex;gap:14px;align-items:center;margin-bottom:12px}.who .avatar{width:60px;height:60px;font-size:22px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--hd);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+#toast.on{opacity:1}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:10}
+#dlg div{background:var(--w);padding:22px;border-radius:10px;max-width:380px;display:flex;flex-direction:column;gap:14px}
+#fb{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:11}
+#fb div{background:var(--w);padding:20px;border-radius:10px;width:min(520px,92vw);display:flex;flex-direction:column;gap:12px}
+#lock{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:20}
+#lock div{background:var(--w);border:1px solid var(--border);padding:26px;border-radius:10px;width:min(340px,90vw);display:flex;flex-direction:column;gap:12px;text-align:center}
+#lock form{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+#lock .tabs{display:flex;gap:6px}#lock .tabs button{flex:1;background:var(--hi);color:var(--text)}#lock .tabs button.on{background:var(--hd);color:#fff}
+#lock label{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px}#lock label input{width:auto}
+#recBox{display:flex;flex-direction:column;gap:10px}#recCode{font-size:20px;letter-spacing:2px;padding:10px;background:var(--hi);border-radius:6px;user-select:all}
+footer{padding:15px;color:var(--muted);font-size:12px}
+:root{--s1:#257de0;--s2:#f47230}
+@media(prefers-color-scheme:dark){:root{--s1:#338ced;--s2:#e76624}}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px}
+.chart{position:relative;min-height:60px}.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ax{fill:var(--muted);font-size:11px}.chart .gl{stroke:var(--border);stroke-width:1}.chart table{min-width:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 0 8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#tip{position:fixed;pointer-events:none;background:var(--w);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);z-index:30;display:none;max-width:260px}
+.linkbtn{background:none;color:var(--blue);padding:4px 0;font-size:12px}
+#annBar{background:#fff4d6;color:#5a4300;padding:10px 25px;font-size:14px;display:flex;gap:10px;align-items:center}
+#annBar .linkbtn{margin-left:auto;color:inherit;font-size:16px}
+.jl{min-width:0}.jl td{padding:4px}.jl select,.jl input{padding:7px}
+.status{padding:3px 7px;border-radius:4px;font-size:11px;background:var(--hi);white-space:nowrap}
+.status.over{background:#fde9e7;color:#a8321f}.status.void{opacity:.6;text-decoration:line-through}
+@media(prefers-color-scheme:dark){#annBar{background:#3a3220;color:#f3e2b3}.status.over{background:#4a2420;color:#ffb4a8}}
+@media(max-width:900px){.charts{grid-template-columns:1fr}}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.layout{display:block}aside{width:100%;border-right:0;border-bottom:1px solid var(--border)}nav{display:flex;overflow-x:auto;gap:5px}nav button{white-space:nowrap;width:auto}main{padding:14px}}
+@media(max-width:550px){.cards,.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>FinancePro</h1><p>Financial Management &amp; Accounting System</p></div>
+ <div class="hb">
+  <span id="syncBadge" style="font-size:12px;color:#d6e2f0"></span>
+  <button id="langBtn" title="Language"></button>
+  <button id="updBtn" title="Update the app">⟳</button>
+  <button id="outBtn" title="Sign out">🚪</button>
+  <button class="avatar" id="hAvatar" data-page="profile" title="Profile">👤</button>
+ </div>
+</header>
+<div id="annBar" class="hidden"><span>📢</span><span id="annText"></span><button type="button" class="linkbtn" id="annX" title="Close">✕</button></div>
+<div class="layout">
+<aside><nav id="navigation">
+ <button class="active" data-page="dashboard">Dashboard</button>
+ <button data-page="accounts">Chart of Accounts</button>
+ <button data-page="journal">General Journal</button>
+ <button data-page="ledger">General Ledger</button>
+ <button data-page="trial">Trial Balance</button>
+ <button data-page="reports">Financial Statements</button>
+ <button data-page="budget">Budget Management</button>
+ <button data-page="invoices">Payables &amp; Receivables</button>
+ <button data-page="profile">Profile &amp; Wallet</button>
+ <button data-page="admin" id="navAdmin" class="hidden">Admin</button>
+ <button data-page="backup">Backup &amp; Export</button>
+</nav></aside>
+<main>
+
+<section class="page active" id="dashboard">
+ <h2>Financial Dashboard</h2>
+ <p class="muted">Overview of your company’s financial performance</p>
+ <div class="cards">
+  <div class="card"><small>Total Income</small><strong class="green" id="dIncome"></strong></div>
+  <div class="card"><small>Total Expenses</small><strong class="red" id="dExpense"></strong></div>
+  <div class="card"><small>Net Profit / Loss</small><strong id="dProfit"></strong></div>
+  <div class="card"><small>Cash &amp; Bank</small><strong id="dCash"></strong></div>
+ </div>
+ <div class="charts">
+  <div class="panel"><h3>Income vs Expenses</h3><p class="muted">Last 12 months</p><div class="chart" id="cIncExp"></div></div>
+  <div class="panel"><h3>Net Profit by Month</h3><p class="muted">Last 12 months</p><div class="chart" id="cProfit"></div></div>
+  <div class="panel"><h3>Cash &amp; Bank Balance</h3><p class="muted">Month-end balance, last 12 months</p><div class="chart" id="cCash"></div></div>
+  <div class="panel"><h3>Top Expenses</h3><p class="muted">This year</p><div class="chart" id="cTopExp"></div></div>
+  <div class="panel"><h3>Balance Sheet Structure</h3><p class="muted">As of today</p><div class="chart" id="cBS"></div></div>
+  <div class="panel"><h3>Receivables &amp; Payables</h3><p class="muted">Outstanding by days past due</p><div class="chart" id="cAging"></div></div>
+ </div>
+ <div class="grid2">
+  <div class="panel"><h3>Accounting Control</h3>
+   <p>Journal Entries: <b id="dEntries"></b></p><p>Accounts: <b id="dAccounts"></b></p><p>Trial Balance: <b id="dBalanceStatus"></b></p></div>
+  <div class="panel"><h3>Recent Journal Entries</h3><div id="recentEntries"></div></div>
+ </div>
+</section>
+
+<section class="page" id="accounts">
+ <h2>Chart of Accounts</h2>
+ <div class="panel"><h3>Create Account</h3>
+  <form id="accountForm">
+   <div class="field"><label>Account Code</label><input id="aCode" required></div>
+   <div class="field"><label>Account Name</label><input id="aName" required></div>
+   <div class="field"><label>Account Type</label><select id="aType" required>
+    <option value="">Select type</option><option value="Asset">Asset</option><option value="Liability">Liability</option><option value="Equity">Equity</option><option value="Revenue">Revenue</option><option value="Expense">Expense</option></select></div>
+   <button>Add Account</button>
+  </form></div>
+ <div class="panel"><div class="toolbar"><input id="accountSearch" placeholder="Search accounts..."></div><div id="accountsTable"></div></div>
+ <div class="panel"><h3>Opening Balances</h3>
+  <p class="muted">Enter the balances of your asset, liability and equity accounts on the day you start using FinancePro. Total debits must equal total credits.</p>
+  <div class="toolbar"><label>Opening date</label><input type="date" id="obDate"></div>
+  <div id="obTable"></div>
+  <p id="obTot"></p>
+  <button type="button" id="obSave">Save Opening Balances</button></div>
+</section>
+
+<section class="page" id="journal">
+ <h2>General Journal</h2>
+ <div class="notice">Each journal entry must have equal total debits and credits. Add as many lines as you need.</div>
+ <div class="panel"><h3 id="jTitle">Record Journal Entry</h3>
+  <form id="journalForm">
+   <div class="field"><label>Date</label><input type="date" id="jDate" required></div>
+   <div class="field" style="flex:3"><label>Description</label><input id="jDescription" required></div>
+   <table class="jl" style="flex-basis:100%"><thead><tr><th>Account</th><th class="num">Debit</th><th class="num">Credit</th><th></th></tr></thead><tbody id="jLines"></tbody>
+    <tfoot><tr class="total"><td><button type="button" class="secondary small" id="jAdd">+ Add line</button></td><td class="num" id="jDr"></td><td class="num" id="jCr"></td><td></td></tr></tfoot></table>
+   <p id="jDiff" class="muted" style="flex-basis:100%;margin:0"></p>
+   <button id="jPost">Post Journal Entry</button><button type="button" class="secondary hidden" id="jCancel">Cancel editing</button>
+  </form></div>
+ <div class="panel"><h3>Journal Register</h3>
+  <div class="toolbar"><input id="jSearch" placeholder="Search description..."></div>
+  <div id="journalTable"></div></div>
+</section>
+
+<section class="page" id="ledger">
+ <h2>General Ledger</h2>
+ <div class="panel"><div class="toolbar"><select id="ledgerAccount"></select></div><div id="ledgerResult"></div></div>
+</section>
+
+<section class="page" id="trial">
+ <h2>Trial Balance</h2>
+ <p class="muted">The “To” date is used as the “As at” date.</p>
+ <div class="panel"><div id="trialResult"></div></div>
+</section>
+
+<section class="page" id="reports">
+ <h2>Financial Statements</h2>
+ <div class="panel"><h3>Profit &amp; Loss Statement</h3><div id="plResult"></div></div>
+ <div class="panel"><h3>Balance Sheet</h3><div id="bsResult"></div></div>
+ <div class="panel"><h3>Cash Flow Summary</h3><div id="cfResult"></div></div>
+</section>
+
+<section class="page" id="budget">
+ <h2>Budget Management</h2>
+ <div class="panel"><h3>Create Budget</h3>
+  <form id="budgetForm">
+   <div class="field"><label>Period (month)</label><input type="month" id="bPeriod" required></div>
+   <div class="field"><label>Account</label><select id="bAccount" required></select></div>
+   <div class="field"><label>Budget Amount (TJS)</label><input type="number" id="bAmount" min="0" step=".01" required></div>
+   <button>Save Budget</button>
+  </form></div>
+ <div class="panel"><h3>Budget vs Actual</h3><div id="budgetResult"></div></div>
+</section>
+
+<section class="page" id="invoices">
+ <h2>Payables &amp; Receivables</h2>
+ <div class="notice">Invoices automatically create balanced journal entries, including VAT. Receipts and payments settle the corresponding outstanding balance.</div>
+ <div class="panel"><h3>Create Invoice / Bill</h3>
+  <form id="invoiceForm">
+   <div class="field"><label>Type</label><select id="iType"><option value="AR">Customer Invoice (Receivable)</option><option value="AP">Supplier Bill (Payable)</option></select></div>
+   <div class="field"><label>Party / Customer / Supplier</label><input id="iParty" required></div>
+   <div class="field"><label>Reference</label><input id="iRef"></div>
+   <div class="field"><label>Date</label><input type="date" id="iDate" required></div>
+   <div class="field"><label>Due Date</label><input type="date" id="iDue" required></div>
+   <div class="field"><label>Income / Expense Account</label><select id="iAccount" required></select></div>
+   <div class="field"><label>Net Amount (TJS)</label><input type="number" id="iAmount" min=".01" step=".01" required></div>
+   <div class="field"><label>VAT Rate (%)</label><input type="number" id="iVat" min="0" max="100" step=".01" required></div>
+   <p id="iTotal" class="muted" style="flex-basis:100%;margin:0"></p>
+   <button>Create Invoice / Bill</button>
+  </form></div>
+ <div class="panel"><h3>Invoices</h3><div id="invoiceTable"></div></div>
+ <div class="panel"><h3>Aging Report</h3><p class="muted">Outstanding amounts by days past the due date, as at today.</p><div id="agingTable"></div></div>
+ <div class="panel"><h3>Receive / Pay</h3>
+  <form id="settleForm">
+   <div class="field"><label>Outstanding Invoice</label><select id="sInvoice" required></select></div>
+   <div class="field"><label>Settlement Date</label><input type="date" id="sDate" required></div>
+   <div class="field"><label>Cash / Bank Account</label><select id="sBank" required></select></div>
+   <div class="field"><label>Amount (TJS)</label><input type="number" id="sAmount" min=".01" step=".01" required></div>
+   <button>Record Settlement</button>
+  </form></div>
+</section>
+
+<section class="page" id="profile">
+ <h2>Profile &amp; Wallet</h2>
+ <div class="panel">
+  <div class="who"><div class="avatar" id="pAvatar"></div><div><b id="pName"></b><div class="muted" id="pSub"></div></div><button id="outBtn2" class="secondary" style="margin-left:auto">🚪 <span>Sign out</span></button></div>
+  <div class="progress"><span id="pBar"></span></div>
+  <p class="muted"><span>Profile completeness</span>: <b id="pPct"></b></p>
+ </div>
+ <div class="panel"><h3>My Profile</h3><form id="profileForm"></form></div>
+ <div class="panel"><h3>My Wallet</h3>
+  <div id="walletTotals"></div>
+  <div class="cards" id="walletList"></div>
+  <div class="grid2">
+   <form id="walletForm">
+    <div class="field"><label>Wallet Name</label><input id="wName" required></div>
+    <div class="field"><label>Wallet Type</label><select id="wType"><option value="Cash">Cash</option><option value="Bank account">Bank account</option><option value="Card">Card</option><option value="Mobile wallet">Mobile wallet</option></select></div>
+    <div class="field"><label>Currency</label><select id="wCur"><option>TJS</option><option>USD</option><option>EUR</option><option>RUB</option><option>CNY</option></select></div>
+    <div class="field"><label>Opening Balance</label><input type="number" id="wOpen" min="0" step=".01" value="0"></div>
+    <button>Add Wallet</button>
+   </form>
+   <form id="txForm">
+    <div class="field"><label>Wallet</label><select id="xWallet" required></select></div>
+    <div class="field"><label>Type</label><select id="xKind"><option value="Deposit">Deposit</option><option value="Withdrawal">Withdrawal</option></select></div>
+    <div class="field"><label>Date</label><input type="date" id="xDate" required></div>
+    <div class="field"><label>Amount</label><input type="number" id="xAmt" min=".01" step=".01" required></div>
+    <div class="field"><label>Note</label><input id="xNote"></div>
+    <button>Record Transaction</button>
+   </form>
+  </div>
+  <h3>Recent Wallet Transactions</h3><div id="walletTx"></div>
+ </div>
+</section>
+
+<section class="page" id="admin">
+ <h2>Admin</h2>
+ <div class="panel"><h3>Users</h3>
+  <p class="muted">You can see who uses the app and block access. You cannot see anyone’s financial records.</p>
+  <div class="toolbar"><button type="button" class="secondary" id="admRefresh">Refresh</button></div>
+  <div id="admUsers"></div></div>
+ <div class="panel"><h3>Announcements</h3>
+  <p class="muted">The newest visible announcement is shown to every user at the top of the app.</p>
+  <form id="annForm"><div class="field" style="flex-basis:100%"><label>New announcement</label><textarea id="annMsg" rows="2" maxlength="500"></textarea></div><button>Post Announcement</button></form>
+  <div id="admAnn"></div></div>
+</section>
+
+<section class="page" id="backup">
+ <h2>Backup &amp; Export</h2>
+ <div class="panel"><h3>Download Data Backup</h3>
+  <p class="muted">Save all accounts, journal entries, budgets and invoices into one JSON file.</p>
+  <button id="backupDownload">Download JSON Backup</button></div>
+ <div class="panel"><h3>Restore Backup</h3>
+  <input type="file" id="restoreFile" accept=".json,application/json"><br><br>
+  <div class="field" style="max-width:320px"><label>Password (for encrypted backups)</label><input type="password" id="restorePw" autocomplete="off"></div><br>
+  <button id="restoreButton">Restore Selected Backup</button>
+  <p class="muted">Restoring replaces your current FinancePro data. Back up first.</p></div>
+ <div class="panel"><h3>Encrypted Backup</h3>
+  <p class="muted">Protects the backup file with a password (AES-256). Without the password nobody can open it, including you, so do not forget it.</p>
+  <form id="encForm"><div class="field"><label>Backup password</label><input type="password" id="encPw" autocomplete="off"></div><button>Download Encrypted Backup</button></form></div>
+ <div class="panel"><h3>Accounting Settings</h3>
+  <form id="setForm">
+   <div class="field"><label>Lock period up to (inclusive)</label><input type="date" id="setLock"></div>
+   <div class="field"><label>Payment terms (days)</label><input type="number" id="setTerms" min="0" max="365" step="1"></div>
+   <div class="field"><label>Output VAT account (sales)</label><select id="setVatOut"></select></div>
+   <div class="field"><label>Input VAT account (purchases)</label><select id="setVatIn"></select></div>
+   <button>Save Settings</button>
+  </form>
+  <p class="muted">Nothing dated on or before the lock date can be added, edited, deleted or reversed. Leave the date empty to unlock.</p></div>
+ <div class="panel"><h3>Security</h3>
+  <p class="muted">Your account and data are stored securely in the cloud. Sign in from any device with your email and password. Use Sign out on shared computers.</p>
+  <form id="pinForm"><div class="field"><label>New password</label><input type="password" id="pinNew" name="newpassword" autocomplete="new-password"></div><button>Change password</button><button type="button" class="secondary" id="lockNow">🚪 <span>Sign out</span></button></form></div>
+ <div class="panel"><h3>System Information</h3>
+  <p>Currency: TJS</p><p>Storage: Browser local storage</p><p id="storageInfo"></p>
+  <button class="danger" id="resetData">Reset All Application Data</button></div>
+</section>
+
+<footer>FinancePro Learning Edition | Always maintain an external backup of your records.</footer>
+</main>
+</div>
+<div id="toast"></div>
+<div id="tip"></div>
+<div id="fb" class="hidden"><div><span>Downloads are blocked on this device or browser. Select all the text below, copy it and paste it into Excel. For a backup, paste it into a Notepad file and save it as .json.</span><textarea id="fbT" rows="8" readonly></textarea><span><button id="fbC">Copy</button> <button class="secondary" id="fbX">Close</button></span></div></div>
+<div id="lock" class="hidden"><div>
+<b>FinancePro</b>
+<span class="tabs" id="tabs"><button type="button" id="tabIn" class="on">Sign in</button><button type="button" id="tabReg" class="secondary">Registration</button></span>
+<span id="lockMsg" class="muted"></span>
+<form id="authForm" novalidate>
+<input id="aName2" name="name" type="text" class="hidden" placeholder="Full name" autocomplete="name">
+<input id="aMail" name="email" type="email" class="hidden" placeholder="Email" autocomplete="email">
+<input id="lUser" name="email" type="email" placeholder="Email" autocomplete="email">
+<input id="rUser" name="reg-username" class="hidden" placeholder="Username" autocomplete="username">
+<input id="aCode2" class="hidden" placeholder="Recovery code" autocomplete="off">
+<input type="password" id="lockIn" name="password" placeholder="Password" autocomplete="current-password">
+<input type="password" id="lockIn2" name="password2" class="hidden" placeholder="Repeat password" autocomplete="new-password">
+<input type="password" id="fPass" name="newpassword" class="hidden" placeholder="New password" autocomplete="new-password">
+<label id="aRemL"><input type="checkbox" id="aRem" checked> <span>Remember me on this device</span></label>
+<button id="lockBtn">🔑 <span id="lockBtnT">Sign in</span></button>
+</form>
+<button type="button" id="forgotBtn" class="secondary">Forgot login or password?</button>
+<span id="recBox" class="hidden"><b>Your recovery code</b><code id="recCode"></code><span class="muted">Write it down. It is shown only once and is the only way to reset a forgotten password.</span><button type="button" id="recOk">I saved it, continue</button></span>
+<span id="lockErr" class="error"></span>
+</div></div>
+<div id="dlg" class="hidden"><div><span id="dlgT"></span><span><button id="dlgY">OK</button> <button class="secondary" id="dlgN">Cancel</button></span></div></div>
+
+<script>
+"use strict";
+const $=i=>document.getElementById(i);
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+
+// ---------- Russian dictionary (English text is the key) ----------
+const RU={"Financial Management & Accounting System":"Система финансового управления и учёта","Dashboard":"Дашборд","Chart of Accounts":"План счетов","General Journal":"Главный журнал","General Ledger":"Главная книга","Trial Balance":"Оборотно-сальдовая ведомость","Financial Statements":"Финансовая отчётность","Budget Management":"Управление бюджетом","Payables & Receivables":"Кредиторская и дебиторская задолженность","Profile & Wallet":"Профиль и кошелёк","Backup & Export":"Резервная копия и экспорт","Financial Dashboard":"Финансовый дашборд","Overview of your company’s financial performance":"Обзор финансовых показателей компании","Total Income":"Общий доход","Total Expenses":"Всего расходов","Net Profit / Loss":"Чистая прибыль / убыток","Cash & Bank":"Касса и банк","Balance Sheet Overview":"Обзор баланса","Total Assets:":"Всего активов:","Total Liabilities:":"Всего обязательств:","Total Equity:":"Всего капитала:","Accounting Control":"Контроль учёта","Journal Entries:":"Проводок:","Accounts:":"Счетов:","Trial Balance:":"Оборотная ведомость:","Recent Journal Entries":"Последние проводки","Balanced":"Сбалансировано","Not balanced":"Не сбалансировано","Not available":"Нет данных","No journal entries yet.":"Проводок пока нет.","Create Account":"Создать счёт","Account Code":"Код счёта","Account Name":"Название счёта","Account Type":"Тип счёта","Select type":"Выберите тип","Asset":"Актив","Liability":"Обязательство","Equity":"Капитал","Revenue":"Доход","Expense":"Расход","Add Account":"Добавить счёт","Search accounts...":"Поиск счетов...","Code":"Код","Type":"Тип","Action":"Действие","Delete":"Удалить","Total accounts:":"Всего счетов:","Created":"Создан","Each journal entry must have equal total debits and credits. This version supports one debit and one credit account per entry.":"В каждой проводке сумма дебета должна равняться сумме кредита. В этой версии одна проводка содержит один дебетовый и один кредитовый счёт.","Record Journal Entry":"Запись проводки","Date":"Дата","Description":"Описание","Debit Account":"Счёт дебета","Credit Account":"Счёт кредита","Amount (TJS)":"Сумма (TJS)","Post Journal Entry":"Провести запись","Journal Register":"Журнал проводок","Search description...":"Поиск по описанию...","Debit":"Дебет","Credit":"Кредит","Amount":"Сумма","Source":"Источник","Manual":"Вручную","Invoice":"Счёт","Settlement":"Расчёт","journal entries displayed.":"проводок показано.","Select an account to view its ledger.":"Выберите счёт для просмотра книги.","Opening balance":"Входящее сальдо","Running Balance":"Текущее сальдо","Closing balance:":"Исходящее сальдо:","No transactions found.":"Операций не найдено.","Dr":"Дт","Cr":"Кт","Account":"Счёт","TOTAL":"ИТОГО","As at:":"На дату:","All dates":"Все даты","Difference:":"Разница:","The “To” date is used as the “As at” date.":"Дата «По» используется как дата «На».","Profit & Loss Statement":"Отчёт о прибылях и убытках","Balance Sheet":"Бухгалтерский баланс","Cash Flow Summary":"Сводка движения денежных средств","Period:":"Период:","Beginning":"Начало","Present":"Настоящее время","Expenses":"Расходы","Total Revenue":"Всего доходов","NET PROFIT / (LOSS)":"ЧИСТАЯ ПРИБЫЛЬ / (УБЫТОК)","ASSETS":"АКТИВЫ","LIABILITIES":"ОБЯЗАТЕЛЬСТВА","EQUITY":"КАПИТАЛ","Total Assets":"Всего активов","Total Liabilities":"Всего обязательств","Total Equity":"Всего капитала","Current Period Profit / (Loss)":"Прибыль / (убыток) периода","Total Liabilities + Equity":"Обязательства + капитал","Balance Sheet difference:":"Разница в балансе:","Check opening balances and entries.":"Проверьте входящие остатки и проводки.","Cash inflows (debits)":"Поступления (дебет)","Cash outflows (credits)":"Выплаты (кредит)","Net cash movement":"Чистое движение денег","Closing Cash & Bank Balance":"Остаток кассы и банка","This is a simplified cash movement summary, not a full indirect-method cash flow statement.":"Это упрощённая сводка движения денег, а не полный отчёт косвенным методом.","Create Budget":"Создать бюджет","Period (month)":"Период (месяц)","Budget Amount (TJS)":"Сумма бюджета (TJS)","Save Budget":"Сохранить бюджет","Budget vs Actual":"Бюджет и факт","Budget":"Бюджет","Actual":"Факт","Variance":"Отклонение","Utilization":"Исполнение","Period":"Период","budget lines.":"строк бюджета.","Invoices automatically create balanced journal entries. Receipts and payments settle the corresponding outstanding balance.":"Счета автоматически создают сбалансированные проводки. Поступления и платежи погашают соответствующую задолженность.","Create Invoice / Bill":"Создать счёт / накладную","Customer Invoice (Receivable)":"Счёт клиенту (дебиторка)","Supplier Bill (Payable)":"Счёт поставщика (кредиторка)","Party / Customer / Supplier":"Контрагент / клиент / поставщик","Reference":"Номер","Income / Expense Account":"Счёт дохода / расхода","Outstanding Invoices":"Неоплаченные счета","Party":"Контрагент","Paid":"Оплачено","Outstanding":"Остаток","Receivable":"Дебиторка","Payable":"Кредиторка","Outstanding invoices:":"Неоплаченных счетов:","Receive / Pay":"Получить / оплатить","Outstanding Invoice":"Неоплаченный счёт","Settlement Date":"Дата расчёта","Cash / Bank Account":"Счёт кассы / банка","Record Settlement":"Записать расчёт","Select outstanding invoice":"Выберите счёт","Download Data Backup":"Скачать резервную копию","Save all accounts, journal entries, budgets and invoices into one JSON file.":"Сохраните все счета, проводки, бюджеты и инвойсы в один файл JSON.","Download JSON Backup":"Скачать JSON","Restore Backup":"Восстановить копию","Restore Selected Backup":"Восстановить выбранную копию","Restoring replaces your current FinancePro data. Back up first.":"Восстановление заменит текущие данные FinancePro. Сначала сделайте копию.","System Information":"Информация о системе","Currency: TJS":"Валюта: TJS","Storage: Browser local storage":"Хранилище: локальная память браузера","Reset All Application Data":"Сбросить все данные","Journal entries":"Проводки","Budgets":"Бюджеты","Invoices":"Счета","FinancePro Learning Edition | Always maintain an external backup of your records.":"FinancePro, учебная версия | Всегда храните внешнюю резервную копию данных.","Today":"Сегодня","This week":"Эта неделя","This month":"Этот месяц","Last month":"Прошлый месяц","This quarter":"Этот квартал","This year":"Этот год","Last year":"Прошлый год","Custom range":"Свой период","From":"С","To":"По","Export Excel":"Экспорт в Excel","Import Excel":"Импорт из Excel","Language":"Язык","Update the app":"Обновить приложение","Profile":"Профиль","Profile completeness":"Заполненность профиля","My Profile":"Мой профиль","My Wallet":"Мой кошелёк","Save Profile":"Сохранить профиль","Full name":"Полное имя","Job title":"Должность","Company / Organization":"Компания / организация","Email":"Эл. почта","Phone":"Телефон","Country":"Страна","City":"Город","Address":"Адрес","Tax ID (TIN)":"ИНН","Default currency":"Валюта по умолчанию","About me":"О себе","Wallet Name":"Название кошелька","Wallet Type":"Тип кошелька","Currency":"Валюта","Opening Balance":"Начальный баланс","Cash":"Наличные","Bank account":"Банковский счёт","Card":"Карта","Mobile wallet":"Мобильный кошелёк","Add Wallet":"Добавить кошелёк","Wallet":"Кошелёк","Deposit":"Пополнение","Withdrawal":"Снятие","Note":"Заметка","Record Transaction":"Записать операцию","Recent Wallet Transactions":"Последние операции кошелька","No wallets yet.":"Кошельков пока нет.","No transactions yet.":"Операций пока нет.","Your name":"Ваше имя","Cancel":"Отмена","Imported":"Импортировано","Skipped":"Пропущено","Could not read the Excel file":"Не удалось прочитать файл Excel","Export failed":"Ошибка экспорта","Download is not available here":"Скачивание здесь недоступно","Updating…":"Обновление…","Profile saved":"Профиль сохранён","Insufficient wallet balance":"Недостаточно средств в кошельке","Add a wallet first":"Сначала добавьте кошелёк","Check your date, description, accounts and amount.":"Проверьте дату, описание, счета и сумму.","Journal entry successfully posted.":"Проводка проведена.","Use a valid account code (2-15 letters, numbers or hyphens).":"Код счёта: 2–15 букв, цифр или дефисов.","This account code already exists.":"Такой код счёта уже существует.","Cannot delete an account used in journal entries.":"Нельзя удалить счёт, используемый в проводках.","Cannot delete an account used by an invoice.":"Нельзя удалить счёт, используемый в счёте.","Delete its budget records first.":"Сначала удалите его бюджет.","Delete this account?":"Удалить этот счёт?","Delete this journal entry?":"Удалить эту проводку?","Delete this budget line?":"Удалить эту строку бюджета?","Delete this wallet?":"Удалить этот кошелёк?","Complete all invoice fields.":"Заполните все поля счёта.","Customer invoices require a Revenue account.":"Для счетов клиентам нужен счёт дохода.","Supplier bills require an Expense account.":"Для счетов поставщиков нужен счёт расхода.","The control account is missing from your Chart of Accounts.":"В плане счетов нет контрольного счёта.","Invoice/bill recorded.":"Счёт записан.","Check invoice and settlement amount. It cannot exceed the outstanding balance.":"Проверьте счёт и сумму. Она не может превышать остаток.","Settlement recorded.":"Расчёт записан.","Enter valid budget details.":"Введите корректные данные бюджета.","Select a backup file first.":"Сначала выберите файл копии.","This will replace all current FinancePro data. Continue?":"Все текущие данные FinancePro будут заменены. Продолжить?","Backup restored successfully.":"Копия восстановлена.","Could not restore backup":"Не удалось восстановить копию","This permanently deletes all FinancePro data in this browser. Download a backup first. Continue?":"Все данные FinancePro в этом браузере будут удалены. Сначала скачайте копию. Продолжить?","Application reset.":"Данные сброшены.","Stored data could not be read":"Не удалось прочитать данные","Encrypted Backup":"Зашифрованная копия","Protects the backup file with a password (AES-256). Without the password nobody can open it, including you, so do not forget it.":"Защищает файл копии паролем (AES-256). Без пароля файл не откроет никто, включая вас, поэтому не забывайте его.","Backup password":"Пароль копии","Download Encrypted Backup":"Скачать зашифрованную копию","Password (for encrypted backups)":"Пароль (для зашифрованных копий)","Security":"Безопасность","Set a PIN of 4 or more characters. The app asks for it each time it opens and after 10 minutes without activity. This is a light lock: your data is still stored unencrypted in this browser. If you forget the PIN, the only way back in is clearing the browser data of this site, so keep a backup.":"Задайте PIN-код из 4 и более символов. Приложение спрашивает его при каждом открытии и после 10 минут бездействия. Это лёгкая защита: данные в браузере по-прежнему хранятся без шифрования. Если забудете PIN-код, войти можно только очистив данные этого сайта в браузере, поэтому делайте копии.","New PIN":"Новый PIN-код","Set PIN":"Установить PIN","Remove PIN":"Убрать PIN","Lock now":"Заблокировать","Enter your PIN to unlock":"Введите PIN-код для входа","Unlock":"Открыть","Wrong PIN":"Неверный PIN-код","Too many tries. Wait 30 seconds.":"Слишком много попыток. Подождите 30 секунд.","Use at least 4 characters":"Минимум 4 символа","Use at least 6 characters":"Минимум 6 символов","PIN set":"PIN-код установлен","PIN removed":"PIN-код удалён","Remove the PIN lock?":"Убрать защиту PIN-кодом?","Set a PIN first":"Сначала установите PIN-код","Wrong password or damaged file":"Неверный пароль или повреждённый файл","Please wait a moment and try again":"Подождите минуту и попробуйте снова","Copied":"Скопировано","Select the text and copy it":"Выделите текст и скопируйте","Copy":"Копировать","Close":"Закрыть","Downloads are blocked on this device or browser. Select all the text below, copy it and paste it into Excel. For a backup, paste it into a Notepad file and save it as .json.":"Скачивание заблокировано на этом устройстве или в браузере. Выделите весь текст ниже, скопируйте и вставьте в Excel. Для копии данных вставьте текст в файл Блокнота и сохраните как .json.","Log in to continue":"Войдите, чтобы продолжить","Create your login to protect your data":"Создайте логин для защиты данных","Username":"Имя пользователя","Password":"Пароль","Repeat password":"Повторите пароль","Enter":"Войти","Exit":"Выйти","Username: at least 3 characters":"Имя пользователя: минимум 3 символа","Passwords do not match":"Пароли не совпадают","Wrong username or password":"Неверное имя пользователя или пароль","Current password":"Текущий пароль","New username (optional)":"Новое имя пользователя (по желанию)","New password (optional)":"Новый пароль (по желанию)","Save login":"Сохранить логин","Wrong current password":"Неверный текущий пароль","Login saved":"Логин сохранён","Could not load the cloud library. Reload the page and check your internet connection.":"Не удалось загрузить облачную библиотеку. Перезагрузите страницу и проверьте интернет.","Send reset link":"Отправить ссылку для сброса","Save new password":"Сохранить новый пароль","Change password":"Сменить пароль","Password changed.":"Пароль изменён.","Password changed. Please sign in.":"Пароль изменён. Войдите снова.","Wrong email or password":"Неверная почта или пароль","Please confirm your email first (check your inbox).":"Сначала подтвердите почту (проверьте входящие).","Account created. Check your email and click the confirmation link, then sign in.":"Аккаунт создан. Откройте письмо, перейдите по ссылке подтверждения и войдите.","If this email is registered, a reset link has been sent.":"Если эта почта зарегистрирована, ссылка для сброса отправлена.","Could not load your data. Check your connection.":"Не удалось загрузить данные. Проверьте соединение.","Cloud is not configured yet. Open index.html and fill in FP_CONFIG (see README).":"Облако ещё не настроено. Заполните FP_CONFIG в index.html (см. README).","Sign in with your email and password.":"Войдите с эл. почтой и паролем.","Create your account. Your data will be saved securely in the cloud.":"Создайте аккаунт. Данные будут надёжно сохраняться в облаке.","Enter your email and we will send you a reset link.":"Введите эл. почту, и мы пришлём ссылку для сброса.","Enter a new password to finish resetting.":"Введите новый пароль, чтобы завершить сброс.","Saving…":"Сохранение…","Saved ✓":"Сохранено ✓","Not saved!":"Не сохранено!","Your account and data are stored securely in the cloud. Sign in from any device with your email and password. Use Sign out on shared computers.":"Ваш аккаунт и данные надёжно хранятся в облаке. Входите с любого устройства по эл. почте и паролю. На чужих компьютерах выходите из аккаунта.","Sign in":"Войти","Sign out":"Выйти","Registration":"Регистрация","Create account":"Создать аккаунт","Reset password":"Сбросить пароль","Forgot login or password?":"Забыли логин или пароль?","Sign in with your username or email.":"Войдите с именем пользователя или эл. почтой.","Create your account to protect your data.":"Создайте аккаунт для защиты данных.","Enter your email and the recovery code you saved when you registered.":"Введите эл. почту и код восстановления, сохранённый при регистрации.","Username or email":"Имя пользователя или эл. почта","Recovery code":"Код восстановления","New password":"Новый пароль","Remember me on this device":"Запомнить меня на этом устройстве","Your recovery code":"Ваш код восстановления","Write it down. It is shown only once and is the only way to reset a forgotten password.":"Запишите его. Он показывается один раз и нужен для сброса забытого пароля.","I saved it, continue":"Я сохранил, продолжить","No account yet. Please register first.":"Аккаунта ещё нет. Сначала зарегистрируйтесь.","An account already exists on this device. Sign in, or use Forgot login or password.":"На этом устройстве уже есть аккаунт. Войдите или используйте восстановление.","Enter a valid email":"Введите корректный адрес эл. почты","Wrong username, email or password":"Неверное имя, почта или пароль","Wrong email or recovery code":"Неверная почта или код восстановления","Password changed. Your username is":"Пароль изменён. Ваше имя пользователя","Something went wrong. Please try again.":"Что-то пошло не так. Попробуйте ещё раз.","Saving is blocked in this browser: login and data cannot be remembered. Open the link in a normal browser window.":"Браузер блокирует сохранение: логин и данные не запоминаются. Откройте ссылку в обычном окне браузера.","New recovery code":"Новый код восстановления","New email (optional)":"Новая эл. почта (по желанию)","The app asks for your username and password each time it opens and after 10 minutes without activity. Use Exit to log out at any time. This is a light lock: your data is still stored unencrypted in this browser, so also keep encrypted backups. If you forget the password, the only way back in is clearing the browser data of this site, so keep a backup.":"Приложение запрашивает имя пользователя и пароль при каждом открытии и после 10 минут бездействия. Кнопка «Выйти» завершает сеанс в любой момент. Это лёгкая защита: данные в браузере по-прежнему хранятся без шифрования, поэтому делайте и зашифрованные копии. Если забудете пароль, войти можно только очистив данные этого сайта в браузере, поэтому делайте копии.","Admin":"Администратор","+ Add line":"+ Добавить строку","Remove line":"Удалить строку","Cancel editing":"Отменить редактирование","Edit":"Изменить","Edit Journal Entry":"Изменение проводки","Save changes":"Сохранить изменения","Reverse":"Сторнировать","Reversed":"Сторнировано","Reversal":"Сторно","Opening":"Начальные остатки","Entry ID":"Номер проводки","Each journal entry must have equal total debits and credits. Add as many lines as you need.":"В каждой проводке сумма дебета должна равняться сумме кредита. Добавляйте столько строк, сколько нужно.","An entry needs at least two lines.":"В проводке должно быть не меньше двух строк.","Each line needs either a debit or a credit.":"В каждой строке должен быть либо дебет, либо кредит.","Total debits must equal total credits.":"Сумма дебета должна равняться сумме кредита.","Select valid accounts.":"Выберите правильные счета.","Entry updated.":"Проводка обновлена.","Entry reversed.":"Проводка сторнирована.","This entry has already been reversed.":"Эта проводка уже сторнирована.","Reverse this entry? A new entry with opposite amounts will be posted with today’s date.":"Сторнировать проводку? Будет создана обратная проводка сегодняшней датой.","This older entry is linked to an invoice and cannot be reversed automatically. Post a correcting entry instead.":"Эта старая проводка связана со счётом и не может быть сторнирована автоматически. Сделайте исправительную проводку.","Reverse the payments of this invoice first.":"Сначала сторнируйте оплаты по этому счёту.","Change opening balances in the Chart of Accounts.":"Начальные остатки меняются в Плане счетов.","Opening Balances":"Начальные остатки","Opening balances":"Начальные остатки","Opening date":"Дата начальных остатков","Save Opening Balances":"Сохранить начальные остатки","Enter the balances of your asset, liability and equity accounts on the day you start using FinancePro. Total debits must equal total credits.":"Введите остатки по счетам активов, обязательств и капитала на день начала работы в FinancePro. Сумма дебета должна равняться сумме кредита.","Opening balances saved.":"Начальные остатки сохранены.","Opening balances removed.":"Начальные остатки удалены.","Remove the opening balances?":"Удалить начальные остатки?","Choose the opening date.":"Выберите дату начальных остатков.","Invoices automatically create balanced journal entries, including VAT. Receipts and payments settle the corresponding outstanding balance.":"Счета автоматически создают сбалансированные проводки, включая НДС. Поступления и платежи погашают соответствующую задолженность.","Due Date":"Срок оплаты","Net Amount (TJS)":"Сумма без НДС (TJS)","Net Amount":"Сумма без НДС","VAT Rate (%)":"Ставка НДС (%)","VAT":"НДС","Net":"Без НДС","Total":"Итого","Status":"Статус","Open":"Открыт","Overdue":"Просрочен","Void":"Аннулировать","Invoice voided.":"Счёт аннулирован.","Void this invoice? A reversing entry will be posted with today’s date.":"Аннулировать счёт? Будет создана сторнирующая проводка сегодняшней датой.","Enter a VAT rate between 0 and 100.":"Введите ставку НДС от 0 до 100.","The due date cannot be before the invoice date.":"Срок оплаты не может быть раньше даты счёта.","The VAT account is missing. Check Accounting Settings.":"Нет счёта НДС. Проверьте настройки учёта.","Aging Report":"Отчёт по срокам задолженности","Outstanding amounts by days past the due date, as at today.":"Непогашенные суммы по дням просрочки на сегодня.","Current":"Не просрочено","1–30 days":"1–30 дней","31–60 days":"31–60 дней","61–90 days":"61–90 дней","Over 90 days":"Более 90 дней","Receivables":"Дебиторская задолженность","Payables":"Кредиторская задолженность","Age":"Срок","Accounting Settings":"Настройки учёта","Lock period up to (inclusive)":"Закрыть период по (включительно)","Payment terms (days)":"Срок оплаты (дней)","Output VAT account (sales)":"Счёт НДС к уплате (продажи)","Input VAT account (purchases)":"Счёт НДС к зачёту (покупки)","Save Settings":"Сохранить настройки","Settings saved.":"Настройки сохранены.","Nothing dated on or before the lock date can be added, edited, deleted or reversed. Leave the date empty to unlock.":"Записи с датой не позже даты закрытия нельзя добавлять, менять, удалять или сторнировать. Оставьте дату пустой, чтобы открыть период.","Payment terms must be between 0 and 365 days.":"Срок оплаты должен быть от 0 до 365 дней.","This period is locked up to":"Период закрыт по","Lock all records up to":"Закрыть все записи по","Income vs Expenses":"Доходы и расходы","Net Profit by Month":"Чистая прибыль по месяцам","Cash & Bank Balance":"Остаток кассы и банка","Top Expenses":"Крупнейшие расходы","Balance Sheet Structure":"Структура баланса","Receivables & Payables":"Дебиторская и кредиторская задолженность","Last 12 months":"Последние 12 месяцев","Month-end balance, last 12 months":"Остаток на конец месяца, последние 12 месяцев","As of today":"На сегодня","Outstanding by days past due":"Задолженность по дням просрочки","Income":"Доходы","Net profit":"Чистая прибыль","Cash & bank":"Касса и банк","Assets":"Активы","Liabilities":"Обязательства","Equity (incl. profit)":"Капитал (с прибылью)","Other":"Прочее","Month":"Месяц","Show table":"Показать таблицей","Show chart":"Показать графиком","No data yet.":"Данных пока нет.","Users":"Пользователи","Signed up":"Регистрация","Last sign-in":"Последний вход","Last saved":"Последнее сохранение","Active":"Активен","Blocked":"Заблокирован","Block":"Заблокировать","Unblock":"Разблокировать","Refresh":"Обновить","User blocked.":"Пользователь заблокирован.","User unblocked.":"Пользователь разблокирован.","Block this user? They will not be able to load or save their data.":"Заблокировать пользователя? Он не сможет загружать и сохранять свои данные.","Unblock this user?":"Разблокировать пользователя?","You can see who uses the app and block access. You cannot see anyone’s financial records.":"Вы видите, кто пользуется приложением, и можете закрыть доступ. Финансовые данные пользователей вам не видны.","Announcements":"Объявления","New announcement":"Новое объявление","Post Announcement":"Опубликовать объявление","Announcement posted.":"Объявление опубликовано.","No announcements yet.":"Объявлений пока нет.","Delete this announcement?":"Удалить объявление?","Visible":"Показано","Hidden":"Скрыто","Hide":"Скрыть","Show":"Показать","The newest visible announcement is shown to every user at the top of the app.":"Последнее видимое объявление показывается всем пользователям вверху приложения.","Your account has been blocked. Contact the administrator.":"Ваш аккаунт заблокирован. Обратитесь к администратору.","Your data was changed on another device. Load the latest version? The last change you made here will not be saved.":"Ваши данные изменены на другом устройстве. Загрузить последнюю версию? Последнее изменение на этом устройстве не сохранится.","Loaded the latest data.":"Загружены последние данные.","Updated with your latest data from another device.":"Данные обновлены с другого устройства."};
+const TJ={"Financial Management & Accounting System":"Системаи идоракунии молиявӣ ва баҳисобгирӣ","Dashboard":"Лавҳаи асосӣ","Chart of Accounts":"Нақшаи ҳисобҳо","General Journal":"Маҷаллаи умумӣ","General Ledger":"Дафтари асосӣ","Trial Balance":"Тавозуни санҷишӣ","Financial Statements":"Ҳисоботи молиявӣ","Budget Management":"Идоракунии буҷет","Payables & Receivables":"Қарзҳои пардохтанӣ ва гирифтанӣ","Profile & Wallet":"Профил ва ҳамён","Backup & Export":"Нусхаи эҳтиётӣ ва содирот","Admin":"Маъмур","Financial Dashboard":"Лавҳаи молиявӣ","Overview of your company’s financial performance":"Шарҳи нишондиҳандаҳои молиявии ширкат","Total Income":"Ҳамагӣ даромад","Total Expenses":"Ҳамагӣ хароҷот","Net Profit / Loss":"Фоида / зарари соф","Cash & Bank":"Хазина ва бонк","Accounting Control":"Назорати баҳисобгирӣ","Journal Entries:":"Сабтҳо:","Accounts:":"Ҳисобҳо:","Trial Balance:":"Тавозуни санҷишӣ:","Recent Journal Entries":"Сабтҳои охирин","Balanced":"Мувозинат дорад","Not balanced":"Мувозинат надорад","No journal entries yet.":"Ҳоло сабт нест.","Create Account":"Эҷоди ҳисоб","Account Code":"Рамзи ҳисоб","Account Name":"Номи ҳисоб","Account Type":"Навъи ҳисоб","Select type":"Навъро интихоб кунед","Asset":"Дороӣ","Liability":"Ӯҳдадорӣ","Equity":"Сармоя","Revenue":"Даромад","Expense":"Хароҷот","Add Account":"Илова кардани ҳисоб","Search accounts...":"Ҷустуҷӯи ҳисобҳо...","Code":"Рамз","Type":"Навъ","Action":"Амал","Delete":"Нест кардан","Total accounts:":"Ҳамагӣ ҳисобҳо:","Created":"Сохта шуд","Record Journal Entry":"Сабти нав","Date":"Сана","Description":"Тавсиф","Amount (TJS)":"Маблағ (TJS)","Post Journal Entry":"Сабт кардан","Journal Register":"Феҳристи сабтҳо","Search description...":"Ҷустуҷӯ аз рӯи тавсиф...","Debit":"Дебет","Credit":"Кредит","Amount":"Маблағ","Source":"Манбаъ","Manual":"Дастӣ","Invoice":"Суратҳисоб","Settlement":"Ҳисоббарорӣ","journal entries displayed.":"сабт нишон дода шуд.","Select an account to view its ledger.":"Барои дидани дафтар ҳисобро интихоб кунед.","Opening balance":"Бақияи ибтидоӣ","Running Balance":"Бақияи ҷорӣ","Closing balance:":"Бақияи ниҳоӣ:","No transactions found.":"Амалиёт ёфт нашуд.","Dr":"Дт","Cr":"Кт","Account":"Ҳисоб","TOTAL":"ҲАМАГӢ","As at:":"То санаи:","All dates":"Ҳамаи санаҳо","Difference:":"Фарқ:","The “To” date is used as the “As at” date.":"Санаи «То» ҳамчун санаи ҳисобот истифода мешавад.","Profit & Loss Statement":"Ҳисобот дар бораи фоида ва зарар","Balance Sheet":"Тавозун","Cash Flow Summary":"Ҷамъбасти ҳаракати пул","Period:":"Давра:","Beginning":"Аввал","Present":"Ҳозира","Expenses":"Хароҷот","Total Revenue":"Ҳамагӣ даромад","NET PROFIT / (LOSS)":"ФОИДАИ СОФ / (ЗАРАР)","ASSETS":"ДОРОИҲО","LIABILITIES":"ӮҲДАДОРИҲО","EQUITY":"САРМОЯ","Total Assets":"Ҳамагӣ дороиҳо","Total Liabilities":"Ҳамагӣ ӯҳдадориҳо","Total Equity":"Ҳамагӣ сармоя","Current Period Profit / (Loss)":"Фоида / (зарар)-и давра","Total Liabilities + Equity":"Ӯҳдадориҳо + сармоя","Balance Sheet difference:":"Фарқи тавозун:","Check opening balances and entries.":"Бақияҳои ибтидоӣ ва сабтҳоро санҷед.","Cash inflows (debits)":"Воридоти пул (дебет)","Cash outflows (credits)":"Хуруҷи пул (кредит)","Net cash movement":"Ҳаракати софи пул","Closing Cash & Bank Balance":"Бақияи хазина ва бонк","This is a simplified cash movement summary, not a full indirect-method cash flow statement.":"Ин ҷамъбасти соддаи ҳаракати пул аст, на ҳисоботи пурраи ҷараёни пул бо усули ғайримустақим.","Create Budget":"Эҷоди буҷет","Period (month)":"Давра (моҳ)","Budget Amount (TJS)":"Маблағи буҷет (TJS)","Save Budget":"Нигоҳ доштани буҷет","Budget vs Actual":"Буҷет ва иҷро","Budget":"Буҷет","Actual":"Иҷро","Variance":"Фарқият","Utilization":"Истифода","Period":"Давра","budget lines.":"сатри буҷет.","Create Invoice / Bill":"Эҷоди суратҳисоб","Customer Invoice (Receivable)":"Суратҳисоб ба мизоҷ (гирифтанӣ)","Supplier Bill (Payable)":"Суратҳисоби таъминкунанда (пардохтанӣ)","Party / Customer / Supplier":"Тараф / мизоҷ / таъминкунанда","Reference":"Рақам","Income / Expense Account":"Ҳисоби даромад / хароҷот","Party":"Тараф","Paid":"Пардохт шуд","Outstanding":"Боқимонда","Receivable":"Гирифтанӣ","Payable":"Пардохтанӣ","Outstanding invoices:":"Суратҳисобҳои пардохтнашуда:","Receive / Pay":"Гирифтан / пардохтан","Outstanding Invoice":"Суратҳисоби пардохтнашуда","Settlement Date":"Санаи ҳисоббарорӣ","Cash / Bank Account":"Ҳисоби хазина / бонк","Record Settlement":"Сабти ҳисоббарорӣ","Select outstanding invoice":"Суратҳисобро интихоб кунед","Invoices":"Суратҳисобҳо","Download Data Backup":"Боргирии нусхаи эҳтиётӣ","Save all accounts, journal entries, budgets and invoices into one JSON file.":"Ҳамаи ҳисобҳо, сабтҳо, буҷетҳо ва суратҳисобҳоро дар як файли JSON нигоҳ доред.","Download JSON Backup":"Боргирии JSON","Restore Backup":"Барқарор кардани нусха","Restore Selected Backup":"Барқарор кардани нусхаи интихобшуда","Restoring replaces your current FinancePro data. Back up first.":"Барқарорсозӣ маълумоти ҳозираи FinancePro-ро иваз мекунад. Аввал нусха гиред.","System Information":"Маълумоти система","Currency: TJS":"Асъор: TJS","Storage: Browser local storage":"Нигоҳдорӣ: хотираи браузер","Reset All Application Data":"Тоза кардани ҳамаи маълумот","Journal entries":"Сабтҳо","Budgets":"Буҷетҳо","FinancePro Learning Edition | Always maintain an external backup of your records.":"FinancePro, нусхаи таълимӣ | Ҳамеша нусхаи эҳтиётии берунии маълумотро нигоҳ доред.","Today":"Имрӯз","This week":"Ҳамин ҳафта","This month":"Ҳамин моҳ","Last month":"Моҳи гузашта","This quarter":"Ҳамин семоҳа","This year":"Ҳамин сол","Last year":"Соли гузашта","Custom range":"Давраи дилхоҳ","From":"Аз","To":"То","Export Excel":"Содирот ба Excel","Import Excel":"Воридот аз Excel","Language":"Забон","Update the app":"Навсозии барнома","Profile":"Профил","Profile completeness":"Пуррагии профил","My Profile":"Профили ман","My Wallet":"Ҳамёни ман","Save Profile":"Нигоҳ доштани профил","Full name":"Насаб ва ном","Job title":"Вазифа","Company / Organization":"Ширкат / ташкилот","Email":"Почтаи электронӣ","Phone":"Телефон","Country":"Кишвар","City":"Шаҳр","Address":"Суроға","Tax ID (TIN)":"РМА","Default currency":"Асъори асосӣ","About me":"Дар бораи ман","Wallet Name":"Номи ҳамён","Wallet Type":"Навъи ҳамён","Currency":"Асъор","Opening Balance":"Бақияи ибтидоӣ","Cash":"Нақд","Bank account":"Ҳисоби бонкӣ","Card":"Корт","Mobile wallet":"Ҳамёни мобилӣ","Add Wallet":"Илова кардани ҳамён","Wallet":"Ҳамён","Deposit":"Пур кардан","Withdrawal":"Гирифтан","Note":"Эзоҳ","Record Transaction":"Сабти амалиёт","Recent Wallet Transactions":"Амалиёти охирини ҳамён","No wallets yet.":"Ҳоло ҳамён нест.","No transactions yet.":"Ҳоло амалиёт нест.","Your name":"Номи шумо","Cancel":"Бекор кардан","Imported":"Ворид шуд","Skipped":"Гузаронида шуд","Could not read the Excel file":"Файли Excel хонда нашуд","Export failed":"Содирот иҷро нашуд","Download is not available here":"Боргирӣ дар ин ҷо дастрас нест","Updating…":"Навсозӣ…","Profile saved":"Профил нигоҳ дошта шуд","Insufficient wallet balance":"Маблағи ҳамён кофӣ нест","Add a wallet first":"Аввал ҳамён илова кунед","Check your date, description, accounts and amount.":"Сана, тавсиф, ҳисобҳо ва маблағро санҷед.","Journal entry successfully posted.":"Сабт бомуваффақият анҷом ёфт.","Use a valid account code (2-15 letters, numbers or hyphens).":"Рамзи дурусти ҳисоб: 2–15 ҳарф, рақам ё тире.","This account code already exists.":"Ин рамзи ҳисоб аллакай вуҷуд дорад.","Cannot delete an account used in journal entries.":"Ҳисоберо, ки дар сабтҳо истифода шудааст, нест кардан мумкин нест.","Cannot delete an account used by an invoice.":"Ҳисоберо, ки дар суратҳисоб истифода шудааст, нест кардан мумкин нест.","Delete its budget records first.":"Аввал буҷети онро нест кунед.","Delete this account?":"Ин ҳисоб нест карда шавад?","Delete this journal entry?":"Ин сабт нест карда шавад?","Delete this budget line?":"Ин сатри буҷет нест карда шавад?","Delete this wallet?":"Ин ҳамён нест карда шавад?","Complete all invoice fields.":"Ҳамаи майдонҳои суратҳисобро пур кунед.","Customer invoices require a Revenue account.":"Барои суратҳисоби мизоҷ ҳисоби даромад лозим аст.","Supplier bills require an Expense account.":"Барои суратҳисоби таъминкунанда ҳисоби хароҷот лозим аст.","The control account is missing from your Chart of Accounts.":"Дар нақшаи ҳисобҳо ҳисоби назоратӣ нест.","Invoice/bill recorded.":"Суратҳисоб сабт шуд.","Check invoice and settlement amount. It cannot exceed the outstanding balance.":"Суратҳисоб ва маблағро санҷед. Маблағ аз боқимонда зиёд буда наметавонад.","Settlement recorded.":"Ҳисоббарорӣ сабт шуд.","Enter valid budget details.":"Маълумоти дурусти буҷетро ворид кунед.","Select a backup file first.":"Аввал файли нусхаро интихоб кунед.","This will replace all current FinancePro data. Continue?":"Ҳамаи маълумоти ҳозираи FinancePro иваз мешавад. Идома диҳем?","Backup restored successfully.":"Нусха барқарор шуд.","Could not restore backup":"Нусха барқарор нашуд","This permanently deletes all FinancePro data in this browser. Download a backup first. Continue?":"Ҳамаи маълумоти FinancePro ба таври доимӣ нест мешавад. Аввал нусха гиред. Идома диҳем?","Application reset.":"Маълумот тоза шуд.","Encrypted Backup":"Нусхаи рамзгузоришуда","Protects the backup file with a password (AES-256). Without the password nobody can open it, including you, so do not forget it.":"Файли нусхаро бо парол ҳимоя мекунад (AES-256). Бе парол ҳеҷ кас, ҳатто шумо, онро кушода наметавонад, бинобар ин паролро фаромӯш накунед.","Backup password":"Пароли нусха","Download Encrypted Backup":"Боргирии нусхаи рамзгузоришуда","Password (for encrypted backups)":"Парол (барои нусхаҳои рамзгузоришуда)","Security":"Амният","Use at least 6 characters":"Ҳадди ақал 6 аломат","Wrong password or damaged file":"Пароли нодуруст ё файли вайроншуда","Please wait a moment and try again":"Каме интизор шавед ва боз кӯшиш кунед","Copied":"Нусха бардошта шуд","Select the text and copy it":"Матнро интихоб карда, нусха бардоред","Copy":"Нусха бардоштан","Close":"Пӯшидан","Downloads are blocked on this device or browser. Select all the text below, copy it and paste it into Excel. For a backup, paste it into a Notepad file and save it as .json.":"Боргирӣ дар ин дастгоҳ ё браузер манъ аст. Матни зеринро интихоб карда, нусха бардоред ва ба Excel гузоред. Барои нусхаи эҳтиётӣ онро ба Блокнот гузошта, ҳамчун .json нигоҳ доред.","Username":"Номи корбар","Password":"Парол","Repeat password":"Паролро такрор кунед","Enter":"Даромадан","Passwords do not match":"Паролҳо мувофиқат намекунанд","Could not load the cloud library. Reload the page and check your internet connection.":"Китобхонаи абрӣ бор нашуд. Саҳифаро аз нав кушоед ва интернетро санҷед.","Send reset link":"Фиристодани пайванди барқарорсозӣ","Save new password":"Нигоҳ доштани пароли нав","Change password":"Иваз кардани парол","Password changed.":"Парол иваз шуд.","Password changed. Please sign in.":"Парол иваз шуд. Лутфан ворид шавед.","Wrong email or password":"Почта ё парол нодуруст аст","Please confirm your email first (check your inbox).":"Аввал почтаи худро тасдиқ кунед (қуттии воридотиро санҷед).","Account created. Check your email and click the confirmation link, then sign in.":"Ҳисоби корбар сохта шуд. Почтаро санҷед, пайванди тасдиқро пахш кунед ва ворид шавед.","If this email is registered, a reset link has been sent.":"Агар ин почта сабт шуда бошад, пайванди барқарорсозӣ фиристода шуд.","Could not load your data. Check your connection.":"Маълумоти шумо бор нашуд. Пайвастро санҷед.","Cloud is not configured yet. Open index.html and fill in FP_CONFIG (see README).":"Абр ҳанӯз танзим нашудааст. Дар index.html FP_CONFIG-ро пур кунед (README-ро бинед).","Sign in with your email and password.":"Бо почта ва парол ворид шавед.","Create your account. Your data will be saved securely in the cloud.":"Ҳисоби худро созед. Маълумоти шумо дар абр бехатар нигоҳ дошта мешавад.","Enter your email and we will send you a reset link.":"Почтаи худро ворид кунед, мо пайванди барқарорсозӣ мефиристем.","Enter a new password to finish resetting.":"Барои анҷоми барқарорсозӣ пароли нав ворид кунед.","Saving…":"Нигоҳдорӣ…","Saved ✓":"Нигоҳ дошта шуд ✓","Not saved!":"Нигоҳ дошта нашуд!","Your account and data are stored securely in the cloud. Sign in from any device with your email and password. Use Sign out on shared computers.":"Ҳисоб ва маълумоти шумо дар абр бехатар нигоҳ дошта мешаванд. Аз ҳар дастгоҳ бо почта ва парол ворид шавед. Дар компютерҳои умумӣ аз ҳисоб бароед.","Sign in":"Воридшавӣ","Sign out":"Баромадан","Registration":"Бақайдгирӣ","Create account":"Сохтани ҳисоб","Forgot login or password?":"Логин ё паролро фаромӯш кардед?","New password":"Пароли нав","Enter a valid email":"Почтаи дурустро ворид кунед","Something went wrong. Please try again.":"Хатое рух дод. Лутфан боз кӯшиш кунед.","+ Add line":"+ Илова кардани сатр","Remove line":"Нест кардани сатр","Cancel editing":"Бекор кардани таҳрир","Edit":"Таҳрир","Edit Journal Entry":"Таҳрири сабт","Save changes":"Нигоҳ доштани тағйирот","Reverse":"Сторно кардан","Reversed":"Сторно шуд","Reversal":"Сторно","Opening":"Бақияҳои ибтидоӣ","Entry ID":"Рақами сабт","Each journal entry must have equal total debits and credits. Add as many lines as you need.":"Дар ҳар сабт ҳамагӣ дебет бояд ба ҳамагӣ кредит баробар бошад. Ҳар қадар сатр, ки лозим аст, илова кунед.","An entry needs at least two lines.":"Сабт бояд ҳадди ақал ду сатр дошта бошад.","Each line needs either a debit or a credit.":"Дар ҳар сатр ё дебет ё кредит бояд бошад.","Total debits must equal total credits.":"Ҳамагӣ дебет бояд ба ҳамагӣ кредит баробар бошад.","Select valid accounts.":"Ҳисобҳои дурустро интихоб кунед.","Entry updated.":"Сабт нав карда шуд.","Entry reversed.":"Сабт сторно шуд.","This entry has already been reversed.":"Ин сабт аллакай сторно шудааст.","Reverse this entry? A new entry with opposite amounts will be posted with today’s date.":"Ин сабт сторно карда шавад? Сабти нав бо маблағҳои муқобил бо санаи имрӯза сохта мешавад.","This older entry is linked to an invoice and cannot be reversed automatically. Post a correcting entry instead.":"Ин сабти кӯҳна ба суратҳисоб вобаста аст ва худкор сторно намешавад. Ба ҷояш сабти ислоҳкунанда гузаронед.","Reverse the payments of this invoice first.":"Аввал пардохтҳои ин суратҳисобро сторно кунед.","Change opening balances in the Chart of Accounts.":"Бақияҳои ибтидоӣ дар Нақшаи ҳисобҳо иваз карда мешаванд.","Opening Balances":"Бақияҳои ибтидоӣ","Opening balances":"Бақияҳои ибтидоӣ","Opening date":"Санаи бақияҳои ибтидоӣ","Save Opening Balances":"Нигоҳ доштани бақияҳои ибтидоӣ","Enter the balances of your asset, liability and equity accounts on the day you start using FinancePro. Total debits must equal total credits.":"Бақияи ҳисобҳои дороӣ, ӯҳдадорӣ ва сармояро ба рӯзи оғози кор бо FinancePro ворид кунед. Ҳамагӣ дебет бояд ба ҳамагӣ кредит баробар бошад.","Opening balances saved.":"Бақияҳои ибтидоӣ нигоҳ дошта шуданд.","Opening balances removed.":"Бақияҳои ибтидоӣ нест карда шуданд.","Remove the opening balances?":"Бақияҳои ибтидоӣ нест карда шаванд?","Choose the opening date.":"Санаи бақияҳои ибтидоиро интихоб кунед.","Invoices automatically create balanced journal entries, including VAT. Receipts and payments settle the corresponding outstanding balance.":"Суратҳисобҳо худкор сабтҳои мувозинатдор, аз ҷумла ААИ, месозанд. Воридот ва пардохтҳо қарзи дахлдорро пӯшонида мешаванд.","Due Date":"Мӯҳлати пардохт","Net Amount (TJS)":"Маблағ бе ААИ (TJS)","Net Amount":"Маблағ бе ААИ","VAT Rate (%)":"Меъёри ААИ (%)","VAT":"ААИ","Net":"Бе ААИ","Total":"Ҳамагӣ","Status":"Ҳолат","Open":"Кушода","Overdue":"Мӯҳлат гузашт","Void":"Бекор кардан","Invoice voided.":"Суратҳисоб бекор шуд.","Void this invoice? A reversing entry will be posted with today’s date.":"Ин суратҳисоб бекор карда шавад? Сабти сторно бо санаи имрӯза сохта мешавад.","Enter a VAT rate between 0 and 100.":"Меъёри ААИ-ро аз 0 то 100 ворид кунед.","The due date cannot be before the invoice date.":"Мӯҳлати пардохт аз санаи суратҳисоб пеш буда наметавонад.","The VAT account is missing. Check Accounting Settings.":"Ҳисоби ААИ нест. Танзимоти баҳисобгириро санҷед.","Aging Report":"Ҳисоботи мӯҳлати қарзҳо","Outstanding amounts by days past the due date, as at today.":"Маблағҳои пардохтнашуда аз рӯи рӯзҳои гузашти мӯҳлат, то имрӯз.","Current":"Мӯҳлаташ нагузашта","1–30 days":"1–30 рӯз","31–60 days":"31–60 рӯз","61–90 days":"61–90 рӯз","Over 90 days":"Зиёда аз 90 рӯз","Receivables":"Қарзҳои гирифтанӣ","Payables":"Қарзҳои пардохтанӣ","Age":"Мӯҳлат","Accounting Settings":"Танзимоти баҳисобгирӣ","Lock period up to (inclusive)":"Бастани давра то (бо ҳамин сана)","Payment terms (days)":"Мӯҳлати пардохт (рӯз)","Output VAT account (sales)":"Ҳисоби ААИ-и пардохтанӣ (фурӯш)","Input VAT account (purchases)":"Ҳисоби ААИ-и баргардонидашаванда (харид)","Save Settings":"Нигоҳ доштани танзимот","Settings saved.":"Танзимот нигоҳ дошта шуд.","Nothing dated on or before the lock date can be added, edited, deleted or reversed. Leave the date empty to unlock.":"Сабтҳоро бо санаи то рӯзи бастан илова, таҳрир, нест ё сторно кардан мумкин нест. Барои кушодан санаро холӣ гузоред.","Payment terms must be between 0 and 365 days.":"Мӯҳлати пардохт бояд аз 0 то 365 рӯз бошад.","This period is locked up to":"Давра баста шудааст то","Lock all records up to":"Ҳамаи сабтҳо баста шаванд то","Income vs Expenses":"Даромад ва хароҷот","Net Profit by Month":"Фоидаи соф аз рӯи моҳҳо","Cash & Bank Balance":"Бақияи хазина ва бонк","Top Expenses":"Хароҷоти калонтарин","Balance Sheet Structure":"Сохтори тавозун","Receivables & Payables":"Қарзҳои гирифтанӣ ва пардохтанӣ","Last 12 months":"12 моҳи охир","Month-end balance, last 12 months":"Бақия дар охири моҳ, 12 моҳи охир","As of today":"То имрӯз","Outstanding by days past due":"Қарзҳо аз рӯи рӯзҳои гузашти мӯҳлат","Income":"Даромад","Net profit":"Фоидаи соф","Cash & bank":"Хазина ва бонк","Assets":"Дороиҳо","Liabilities":"Ӯҳдадориҳо","Equity (incl. profit)":"Сармоя (бо фоида)","Other":"Дигар","Month":"Моҳ","Show table":"Ҳамчун ҷадвал","Show chart":"Ҳамчун диаграмма","No data yet.":"Ҳоло маълумот нест.","Users":"Корбарон","Signed up":"Бақайдгирӣ","Last sign-in":"Воридшавии охирин","Last saved":"Нигоҳдории охирин","Active":"Фаъол","Blocked":"Баста","Block":"Бастан","Unblock":"Кушодан","Refresh":"Навсозӣ","User blocked.":"Корбар баста шуд.","User unblocked.":"Корбар кушода шуд.","Block this user? They will not be able to load or save their data.":"Ин корбар баста шавад? Ӯ маълумоти худро бор ва нигоҳ дошта наметавонад.","Unblock this user?":"Ин корбар кушода шавад?","You can see who uses the app and block access. You cannot see anyone’s financial records.":"Шумо мебинед, ки кӣ аз барнома истифода мебарад, ва метавонед дастрасиро бандед. Маълумоти молиявии корбарон ба шумо намоён нест.","Announcements":"Эълонҳо","New announcement":"Эълони нав","Post Announcement":"Нашри эълон","Announcement posted.":"Эълон нашр шуд.","No announcements yet.":"Ҳоло эълон нест.","Delete this announcement?":"Ин эълон нест карда шавад?","Visible":"Намоён","Hidden":"Пинҳон","Hide":"Пинҳон кардан","Show":"Нишон додан","The newest visible announcement is shown to every user at the top of the app.":"Охирин эълони намоён ба ҳамаи корбарон дар болои барнома нишон дода мешавад.","Your account has been blocked. Contact the administrator.":"Ҳисоби шумо баста шудааст. Ба маъмур муроҷиат кунед.","Your data was changed on another device. Load the latest version? The last change you made here will not be saved.":"Маълумоти шумо дар дастгоҳи дигар тағйир ёфт. Версияи охиринро бор кунем? Тағйироти охирини шумо дар ин ҷо нигоҳ дошта намешавад.","Loaded the latest data.":"Маълумоти охирин бор карда шуд.","Updated with your latest data from another device.":"Маълумот аз дастгоҳи дигар нав карда шуд."};
+let lang=["ru","tj"].includes(ls("fp_lang"))?ls("fp_lang"):"en";
+const t=s=>lang==="ru"?RU[s]||s:lang==="tj"?TJ[s]||s:s;
+function tr(root){
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)||!n.nodeValue.trim()?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+ let n;while(n=w.nextNode()){if(n._o===undefined)n._o=n.nodeValue;const m=n._o.match(/^(\s*)([\s\S]*?)(\s*)$/);n.nodeValue=m[1]+t(m[2])+m[3]}
+ root.querySelectorAll("[placeholder],[title]").forEach(e=>["placeholder","title"].forEach(a=>{if(e.hasAttribute(a)){const k="o"+a;if(!e.dataset[k])e.dataset[k]=e.getAttribute(a);e.setAttribute(a,t(e.dataset[k]))}}));
+}
+function toast(m){if(!m)return;const e=$("toast");e.textContent=t(m);e.classList.add("on");clearTimeout(toast.i);toast.i=setTimeout(()=>e.classList.remove("on"),3200)}
+function ask(m,f){$("dlgT").textContent=t(m);$("dlg").classList.remove("hidden");$("dlgY").onclick=()=>{$("dlg").classList.add("hidden");f()};$("dlgN").onclick=()=>$("dlg").classList.add("hidden")}
+
+// ---------- Data ----------
+let KEY="financepro_complete_v1";
+const TYPES=["Asset","Liability","Equity","Revenue","Expense"];
+const DEF=[["1010","Cash","Asset"],["1020","Bank","Asset"],["1100","Accounts Receivable","Asset"],["1200","Inventory","Asset"],["2010","Accounts Payable","Liability"],["2020","Taxes Payable","Liability"],["3010","Share Capital","Equity"],["3020","Retained Earnings","Equity"],["4010","Sales Revenue","Revenue"],["4020","Service Revenue","Revenue"],["5010","Salary Expense","Expense"],["5020","Rent Expense","Expense"],["5030","Transportation Expense","Expense"],["5040","Office Supplies Expense","Expense"],["5050","Utilities Expense","Expense"]].map(a=>({code:a[0],name:a[1],type:a[2]}));
+let db=null,lastLedger=[],lastTrial=[],lastRep=[];
+function save(){if(!sb)ls(KEY,JSON.stringify(db));updateAll();if(sb&&uid){setSync("saving");clearTimeout(st);st=setTimeout(()=>{st=0;cloudSave()},800)}}
+const fmt=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=n=>fmt(n)+" TJS";
+const num=n=>Number(n)||0;
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const td=()=>iso(new Date());
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const account=c=>db.accounts.find(a=>a.code===c);
+const acctName=c=>{const a=account(c);return a?a.code+" - "+a.name:"?"};
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const normal=a=>a.type==="Asset"||a.type==="Expense";
+const inP=(d,f,o)=>(!f||d>=f)&&(!o||d<=o);
+const ents=(f,o)=>db.entries.filter(e=>inP(e.date,f,o)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(b.source==="Opening")-(a.source==="Opening"));
+function cdate(v){if(typeof v==="number"&&window.XLSX){const d=XLSX.SSF.parse_date_code(v);return d?d.y+"-"+String(d.m).padStart(2,"0")+"-"+String(d.d).padStart(2,"0"):""}
+ const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];
+ m=s.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})$/);return m?m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"):""}
+function preset(p){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();let a,b;
+ if(p==="today")a=b=n;
+ else if(p==="week"){const k=(n.getDay()+6)%7;a=new Date(y,m,d-k);b=new Date(y,m,d-k+6)}
+ else if(p==="month"){a=new Date(y,m,1);b=new Date(y,m+1,0)}
+ else if(p==="lastmonth"){a=new Date(y,m-1,1);b=new Date(y,m,0)}
+ else if(p==="quarter"){const q=Math.floor(m/3)*3;a=new Date(y,q,1);b=new Date(y,q+3,0)}
+ else if(p==="year"){a=new Date(y,0,1);b=new Date(y,11,31)}
+ else if(p==="lastyear"){a=new Date(y-1,0,1);b=new Date(y-1,11,31)}
+ else return["",""];
+ return[iso(a),iso(b)]}
+
+// ---------- Balances ----------
+function tot(code,from,to,before){let d=0,c=0;db.entries.forEach(e=>{if(from&&e.date<from||to&&e.date>to||before&&e.date>=before)return;e.lines.forEach(l=>{if(l.code===code){d+=num(l.debit);c+=num(l.credit)}})});return[d,c]}
+function balances(to=""){const r={};db.accounts.forEach(a=>{const[d,c]=tot(a.code,"",to);r[a.code]=normal(a)?d-c:c-d});return r}
+function typeTotal(type){let s=0;db.entries.forEach(e=>e.lines.forEach(l=>{const a=account(l.code);if(a&&a.type===type)s+=type==="Revenue"?num(l.credit)-num(l.debit):num(l.debit)-num(l.credit)}));return s}
+const byType=(type,to="")=>{const b=balances(to);return db.accounts.filter(a=>a.type===type).reduce((s,a)=>s+b[a.code],0)};
+const cashTotal=(to="")=>{const b=balances(to);return db.accounts.filter(a=>a.type==="Asset"&&/cash|bank/i.test(a.name)).reduce((s,a)=>s+b[a.code],0)};
+
+// ---------- Selects ----------
+function setSelect(i,types){const el=$(i),old=el.value,f=db.accounts.filter(a=>!types||types.includes(a.type));
+ el.innerHTML=f.map(a=>`<option value="${esc(a.code)}">${esc(a.code)} - ${esc(a.name)}</option>`).join("");if(f.some(a=>a.code===old))el.value=old}
+
+// ---------- Data model, migration and period lock ----------
+function blank(){return{accounts:DEF.map(a=>({...a})),entries:[],budgets:[],invoices:[],profile:{},wallets:[],settings:{}}}
+function migrate(src){const d=Object.assign(blank(),src||{});
+ ["accounts","entries","budgets","invoices","wallets"].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
+ if(!d.profile||typeof d.profile!=="object")d.profile={};
+ const s=d.settings=Object.assign({terms:30,lockDate:""},d.settings||{});
+ const ensure=(key,code,name,type,re)=>{if(s[key]&&d.accounts.some(a=>a.code===s[key]))return;
+  const f=d.accounts.find(a=>a.type===type&&re.test(a.name));if(f){s[key]=f.code;return}
+  let c=code;while(d.accounts.some(a=>a.code===c))c=String(Number(c)+1);d.accounts.push({code:c,name,type,created:td()});s[key]=c};
+ ensure("vatOut","2030","VAT Payable (Output VAT)","Liability",/\bvat\b|ндс|ААИ/i);
+ ensure("vatIn","1300","VAT Receivable (Input VAT)","Asset",/\bvat\b|ндс|ААИ/i);
+ d.invoices.forEach(i=>{if(i.net==null){i.net=i.amount;i.vat=0;i.rate=0}if(!i.due)i.due=addDays(i.date,s.terms);
+  if(!d.entries.some(e=>e.invId===i.id&&e.source==="Invoice")){const e=d.entries.find(e=>e.source==="Invoice"&&!e.invId&&e.date===i.date&&Math.abs(eAmt(e)-i.amount)<.005&&e.description.endsWith(i.ref||i.party));if(e)e.invId=i.id}});
+ return d}
+function addDays(d,n){const x=new Date((d||td())+"T00:00:00");x.setDate(x.getDate()+Math.round(num(n)));return iso(x)}
+const locked=d=>!!(db.settings.lockDate&&d&&d<=db.settings.lockDate);
+const lockMsg=()=>t("This period is locked up to")+" "+db.settings.lockDate;
+const eAmt=e=>e.lines.reduce((s,l)=>s+num(l.debit),0);
+const r2=v=>Math.round(num(v)*100)/100;
+const vatRateFor=d=>d>="2027-01-01"?13:14;
+const busy=i=>$(i).contains(document.activeElement);
+
+// ---------- Core operations (shared by forms and Excel import) ----------
+function addAcct(code,name,type,created){code=String(code).trim();name=String(name).trim();const v=String(type).trim().toLowerCase();
+ type=TYPES.find(x=>x.toLowerCase()===v||(RU[x]||"").toLowerCase()===v||(TJ[x]||"").toLowerCase()===v);
+ if(!/^[A-Za-z0-9-]{2,15}$/.test(code)||!name||!type)return"Use a valid account code (2-15 letters, numbers or hyphens).";
+ if(db.accounts.some(a=>a.code.toLowerCase()===code.toLowerCase()))return"This account code already exists.";
+ db.accounts.push({code,name,type,created:created||td()});return""}
+function cleanLines(lines){return lines.map(l=>({code:String(l.code||"").trim(),debit:r2(l.debit),credit:r2(l.credit)})).filter(l=>l.code&&(l.debit!==0||l.credit!==0))}
+function checkEntry(date,desc,lines){
+ if(!date||!desc)return"Check your date, description, accounts and amount.";
+ if(lines.length<2)return"An entry needs at least two lines.";
+ if(lines.some(l=>!account(l.code)))return"Select valid accounts.";
+ if(lines.some(l=>l.debit<0||l.credit<0||(l.debit>0&&l.credit>0)))return"Each line needs either a debit or a credit.";
+ const dr=r2(lines.reduce((s,l)=>s+l.debit,0)),cr=r2(lines.reduce((s,l)=>s+l.credit,0));
+ if(Math.abs(dr-cr)>.005)return"Total debits must equal total credits.";
+ if(dr<=0)return"Check your date, description, accounts and amount.";
+ if(locked(date))return lockMsg();
+ return""}
+function postEntry(date,desc,lines,src,extra){date=cdate(date);desc=String(desc||"").trim();lines=cleanLines(lines);
+ const err=checkEntry(date,desc,lines);if(err)return err;
+ db.entries.push(Object.assign({id:id(),date,description:desc,source:src,lines},extra||{}));return""}
+function addEntry(date,desc,dr,cr,amt,src){dr=String(dr).trim();cr=String(cr).trim();if(dr===cr)return"Check your date, description, accounts and amount.";return postEntry(date,desc,[{code:dr,debit:amt},{code:cr,credit:amt}],src)}
+function addInv(type,party,ref,date,code,net,rate,due){type=String(type).toUpperCase().trim();party=String(party).trim();date=cdate(date);code=String(code).trim();net=r2(net);
+ rate=rate===""||rate==null?0:num(rate);due=cdate(due)||addDays(date,db.settings.terms);
+ const a=account(code),ctl=type==="AR"?"1100":"2010";
+ if(!["AR","AP"].includes(type)||!party||!date||net<=0||!a)return"Complete all invoice fields.";
+ if(rate<0||rate>100)return"Enter a VAT rate between 0 and 100.";
+ if(type==="AR"&&a.type!=="Revenue")return"Customer invoices require a Revenue account.";
+ if(type==="AP"&&a.type!=="Expense")return"Supplier bills require an Expense account.";
+ if(!account(ctl))return"The control account is missing from your Chart of Accounts.";
+ const vat=Math.round(net*rate)/100,total=r2(net+vat),vatAcc=type==="AR"?db.settings.vatOut:db.settings.vatIn;
+ if(vat>0&&!account(vatAcc))return"The VAT account is missing. Check Accounting Settings.";
+ if(due<date)return"The due date cannot be before the invoice date.";
+ ref=String(ref||"").trim();const iid=id();
+ const lines=type==="AR"?[{code:ctl,debit:total},{code,credit:net},{code:vatAcc,credit:vat}]:[{code,debit:net},{code:vatAcc,debit:vat},{code:ctl,credit:total}];
+ const err=postEntry(date,(type==="AR"?"Customer invoice ":"Supplier bill ")+(ref||party),lines,"Invoice",{invId:iid});if(err)return err;
+ db.invoices.push({id:iid,type,party,ref,date,due,account:code,net,rate,vat,amount:total,paid:0});return""}
+function reverseEntry(eid){const e=db.entries.find(x=>x.id===eid);if(!e)return"";
+ if(e.reversedBy||e.reversalOf)return"This entry has already been reversed.";
+ if(e.source==="Opening")return"Change opening balances in the Chart of Accounts.";
+ let inv=null;
+ if(e.source==="Invoice"||e.source==="Settlement"){inv=db.invoices.find(i=>i.id===e.invId);
+  if(!inv)return"This older entry is linked to an invoice and cannot be reversed automatically. Post a correcting entry instead.";
+  if(e.source==="Invoice"&&inv.paid>.004)return"Reverse the payments of this invoice first."}
+ const rid=id(),amt=eAmt(e);
+ const err=postEntry(td(),"Reversal of: "+e.description,e.lines.map(l=>({code:l.code,debit:l.credit,credit:l.debit})),"Reversal",{id:rid,reversalOf:e.id});
+ if(err)return err;e.reversedBy=rid;
+ if(inv){if(e.source==="Invoice")inv.void=true;else inv.paid=Math.max(0,r2(inv.paid-amt))}
+ return""}
+function addBudget(period,code,amount){period=cdate(period).slice(0,7)||String(period).slice(0,7);code=String(code).trim();amount=num(amount);const a=account(code);
+ if(!/^\d{4}-\d{2}$/.test(period)||!a||a.type!=="Expense"||amount<0)return"Enter valid budget details.";
+ const x=db.budgets.find(b=>b.period===period&&b.code===code);if(x)x.amount=amount;else db.budgets.push({id:id(),period,code,amount});return""}
+
+// ---------- Section data for export / import ----------
+const F={};
+const jRows=()=>{const q=$("jSearch").value.toLowerCase();return ents(F.journal.from,F.journal.to).filter(e=>e.description.toLowerCase().includes(q))};
+const aRows=()=>{const q=$("accountSearch").value.toLowerCase();return db.accounts.filter(a=>(!a.created||inP(a.created,F.accounts.from,F.accounts.to))&&(a.code+" "+a.name+" "+a.type).toLowerCase().includes(q))};
+const bRows=()=>{const fm=F.budget.from.slice(0,7),tm=F.budget.to.slice(0,7);return db.budgets.filter(b=>(!fm||b.period>=fm)&&(!tm||b.period<=tm)).sort((a,b)=>a.period<b.period?-1:1)};
+const bAct=b=>ents(b.period+"-01",b.period+"-31").reduce((s,e)=>s+e.lines.reduce((z,l)=>{const a=account(l.code);return z+(l.code===b.code&&a&&a.type==="Expense"?num(l.debit)-num(l.credit):0)},0),0);
+const iRows=()=>db.invoices.filter(i=>inP(i.date,F.invoices.from,F.invoices.to));
+function invStatus(i){if(i.void)return"Void";if(i.amount-i.paid<=.004)return"Paid";return(i.due||i.date)<td()?"Overdue":"Open"}
+const EXP={
+ accounts:()=>[["Code","Account Name","Type","Created"],...aRows().map(a=>[a.code,a.name,a.type,a.created||""])],
+ journal:()=>[["Entry ID","Date","Description","Account Code","Account Name","Debit","Credit","Source"],...jRows().flatMap(e=>e.lines.map(l=>[e.id,e.date,e.description,l.code,account(l.code)?.name||"",num(l.debit),num(l.credit),e.source||"Manual"]))],
+ ledger:()=>{runLedger();return lastLedger},
+ trial:()=>{runTrial();return lastTrial},
+ reports:()=>{runReports();return lastRep},
+ budget:()=>[["Period","Account Code","Budget Amount","Account Name","Actual","Variance","Utilization"],...bRows().map(b=>{const a=bAct(b);return[b.period,b.code,b.amount,account(b.code)?.name||"",a,b.amount-a,b.amount?+(a/b.amount*100).toFixed(1):0]})],
+ invoices:()=>[["Type","Party","Reference","Date","Account Code","Net Amount","VAT Rate (%)","Due Date","VAT","Total","Paid","Outstanding","Status"],...iRows().map(i=>[i.type,i.party,i.ref,i.date,i.account,i.net??i.amount,i.rate||0,i.due||"",i.vat||0,i.amount,i.paid,i.void?0:i.amount-i.paid,invStatus(i)])]
+};
+const IMP={
+ accounts:r=>addAcct(r[0],r[1],r[2],cdate(r[3])),
+ budget:r=>addBudget(r[0],r[1],r[2]),
+ invoices:(r,h)=>{const old=/paid|оплач|пардох/i.test(String(h[6]||""));return addInv(r[0],r[1],r[2],r[3],r[4],r[5],old?0:r[6],old?"":r[7])}
+};
+function impJournal(rows,head){let ok=0,bad=0;
+ if(head.length<8){rows.forEach(r=>addEntry(r[0],r[1],r[2],r[3],r[4],"Manual")?bad++:ok++);return[ok,bad]}
+ const g=new Map();rows.forEach(r=>{const k=String(r[0]||"")||String(r[1])+"|"+String(r[2]);if(!g.has(k))g.set(k,{date:r[1],desc:r[2],lines:[]});g.get(k).lines.push({code:r[3],debit:r[5],credit:r[6]})});
+ g.forEach(x=>postEntry(x.date,x.desc,x.lines,"Manual")?bad++:ok++);return[ok,bad]}
+const R={accounts:renderAccounts,journal:renderJournal,ledger:runLedger,trial:runTrial,reports:runReports,budget:runBudget,invoices:renderInvoices};
+
+async function dl(n,d,fb){
+ if(!(window.claude&&typeof window.claude.use==="function")){
+  try{const type=/\.json$/.test(n)?"application/json":/\.xlsx$/.test(n)?"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"application/octet-stream";
+   const b=d instanceof Blob?d:new Blob([d],{type}),u=URL.createObjectURL(b),a=document.createElement("a");
+   a.href=u;a.download=n;a.style.display="none";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return}
+  catch(e){if(fb!=null)return showFb(fb);return toast("Export failed")}}
+ try{const D=await window.claude.use("downloads");if(!D)throw{code:"unavailable"};await D.save({filename:n,data:d})}
+ catch(e){const c=e&&e.code;if(c==="declined")return;if(c==="rate_limited")return toast("Please wait a moment and try again");
+  if(fb!=null)showFb(fb);else toast(t("Download is not available here")+(c?" ("+c+")":""))}}
+function showFb(s){$("fbT").value=s;$("fb").classList.remove("hidden");$("fbT").focus();$("fbT").select()}
+$("fbX").onclick=()=>$("fb").classList.add("hidden");
+$("fbC").onclick=()=>{$("fbT").select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}toast(ok?"Copied":"Select the text and copy it")};
+async function xl(name,rows){try{const ws=XLSX.utils.aoa_to_sheet(rows.map(r=>r.map(c=>typeof c==="string"?t(c):c)));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Data");
+ await dl(name+"_"+td()+".xlsx",XLSX.write(wb,{type:"array",bookType:"xlsx"}),rows.map(r=>r.map(c=>String(c??"")).join("\t")).join("\n"))}catch(e){toast("Export failed")}}
+async function imp(s,file){try{const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
+ const all=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""}),head=all[0]||[],rows=all.slice(1).filter(r=>r.some(c=>c!==""));
+ let ok=0,bad=0;if(s==="journal")[ok,bad]=impJournal(rows,head);else rows.forEach(r=>IMP[s](r,head)?bad++:ok++);
+ if(ok)save();toast(t("Imported")+": "+ok+" | "+t("Skipped")+": "+bad)}catch(e){toast("Could not read the Excel file")}}
+
+// ---------- Filter bars ----------
+const PRE=[["all","All dates"],["today","Today"],["week","This week"],["month","This month"],["lastmonth","Last month"],["quarter","This quarter"],["year","This year"],["lastyear","Last year"],["custom","Custom range"]];
+Object.keys(R).forEach(s=>{F[s]={from:"",to:""};const d=document.createElement("div");d.className="toolbar";
+ d.innerHTML=`<select>${PRE.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join("")}</select><input type="date" title="From"><input type="date" title="To"><button type="button" class="secondary">Export Excel</button>`+(IMP[s]?`<button type="button" class="secondary">Import Excel</button><input type="file" accept=".xlsx,.xls" hidden>`:"");
+ $(s).querySelector("h2").after(d);
+ const[sel,a,b,ex,im,fi]=d.children;
+ const ap=()=>{F[s].from=a.value;F[s].to=b.value;R[s]()};
+ sel.onchange=()=>{if(sel.value==="custom")return;const p=preset(sel.value);a.value=p[0];b.value=p[1];ap()};
+ a.onchange=b.onchange=()=>{sel.value="custom";ap()};
+ ex.onclick=()=>xl(s,EXP[s]());
+ if(im){im.onclick=()=>fi.click();fi.onchange=()=>{if(fi.files[0])imp(s,fi.files[0]);fi.value=""}}
+});
+
+// ---------- Navigation, language, update ----------
+function go(p){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));
+ document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===p));try{if(location.hash!=="#"+p)location.hash=p}catch(e){}updateAll();if(p==="admin")admLoad()}
+const hashPage=()=>{if(authHash)return"dashboard";const h=location.hash.slice(1);if(h==="admin"&&!isAdmin)return"dashboard";return h&&$(h)&&$(h).classList.contains("page")?h:"dashboard"};
+addEventListener("hashchange",()=>{if($("lock").classList.contains("hidden"))go(hashPage())});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)go(b.dataset.page)});
+const LANGS=[["en","ENG"],["ru","RU"],["tj","TJ"]];
+function langBtn(){$("langBtn").innerHTML=LANGS.map(([k,l])=>`<span data-l="${k}" class="${lang===k?"on":""}">${l}</span>`).join(" / ")}
+$("langBtn").onclick=e=>{const s=e.target.closest("[data-l]");lang=s?s.dataset.l:{en:"ru",ru:"tj",tj:"en"}[lang];ls("fp_lang",lang);
+ document.documentElement.lang=lang==="tj"?"tg":lang;langBtn();updateAll()};
+$("updBtn").onclick=()=>{toast("Updating…");setTimeout(()=>location.reload(),400)};
+
+// ---------- Accounts ----------
+$("accountForm").addEventListener("submit",e=>{e.preventDefault();
+ const err=addAcct($("aCode").value,$("aName").value,$("aType").value);if(err){toast(err);return}e.target.reset();save()});
+$("accountSearch").addEventListener("input",renderAccounts);
+function renderAccounts(){const rows=aRows();
+ $("accountsTable").innerHTML=`<table><thead><tr><th>Code</th><th>Account Name</th><th>Type</th><th>Created</th><th>Action</th></tr></thead><tbody>${rows.map(a=>`<tr><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td>${esc(a.type)}</td><td>${esc(a.created||"")}</td><td><button class="danger small" data-da="${esc(a.code)}">Delete</button></td></tr>`).join("")}</tbody></table><p class="muted"><span>Total accounts:</span> <b>${rows.length}</b></p>`}
+$("accountsTable").addEventListener("click",e=>{const b=e.target.closest("[data-da]");if(!b)return;const c=b.dataset.da;
+ if(db.entries.some(x=>x.lines.some(l=>l.code===c)))return toast("Cannot delete an account used in journal entries.");
+ if(db.invoices.some(x=>x.account===c))return toast("Cannot delete an account used by an invoice.");
+ if(db.budgets.some(x=>x.code===c))return toast("Delete its budget records first.");
+ ask("Delete this account?",()=>{db.accounts=db.accounts.filter(a=>a.code!==c);save()})});
+
+// ---------- Opening balances ----------
+function renderOB(){if(busy("obTable"))return;const ob=db.entries.find(e=>e.source==="Opening");
+ if(!$("obDate").dataset.t)$("obDate").value=ob?ob.date:"";
+ const val=c=>(ob&&ob.lines.find(x=>x.code===c))||{};
+ const acc=db.accounts.filter(a=>["Asset","Liability","Equity"].includes(a.type));
+ $("obTable").innerHTML=`<table><thead><tr><th>Account</th><th>Type</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead><tbody>${acc.map(a=>{const l=val(a.code);
+  return`<tr><td>${esc(a.code)} - ${esc(a.name)}</td><td>${esc(a.type)}</td><td><input type="number" class="obD num" data-c="${esc(a.code)}" min="0" step="0.01" value="${num(l.debit)||""}"></td><td><input type="number" class="obC num" data-c="${esc(a.code)}" min="0" step="0.01" value="${num(l.credit)||""}"></td></tr>`}).join("")}</tbody></table>`;obSum()}
+const obGet=()=>cleanLines([...document.querySelectorAll("#obTable tbody tr")].map(r=>({code:r.querySelector(".obD").dataset.c,debit:r.querySelector(".obD").value,credit:r.querySelector(".obC").value})));
+function obSum(){const L=obGet(),dr=r2(L.reduce((s,l)=>s+l.debit,0)),cr=r2(L.reduce((s,l)=>s+l.credit,0)),d=r2(dr-cr);
+ $("obTot").className=L.length&&!d?"success":"muted";
+ $("obTot").innerHTML=`<span>Debit</span>: <b>${money(dr)}</b> | <span>Credit</span>: <b>${money(cr)}</b> | `+(d?`<span>Difference:</span> <b>${money(Math.abs(d))}</b>`:"<span>Balanced</span>");tr($("obTot"))}
+$("obTable").addEventListener("input",obSum);
+$("obDate").addEventListener("input",()=>$("obDate").dataset.t="1");
+$("obSave").onclick=()=>{const date=$("obDate").value,lines=obGet(),ob=db.entries.find(e=>e.source==="Opening");
+ if(ob&&locked(ob.date))return toast(lockMsg());
+ if(!lines.length){if(ob)ask("Remove the opening balances?",()=>{db.entries=db.entries.filter(e=>e!==ob);$("obDate").dataset.t="";save();toast("Opening balances removed.")});return}
+ if(!date)return toast("Choose the opening date.");
+ const err=checkEntry(date,"Opening balances",lines);if(err)return toast(err);
+ if(ob)Object.assign(ob,{date,lines});else db.entries.push({id:id(),date,description:"Opening balances",source:"Opening",lines});
+ $("obDate").dataset.t="";document.activeElement.blur();save();toast("Opening balances saved.")};
+
+// ---------- Journal ----------
+let jEdit=null;
+const acctOpts=types=>db.accounts.filter(a=>!types||types.includes(a.type)).map(a=>`<option value="${esc(a.code)}">${esc(a.code)} - ${esc(a.name)}</option>`).join("");
+function jRow(l){l=l||{};const row=document.createElement("tr");
+ row.innerHTML=`<td><select class="jA">${acctOpts()}</select></td><td><input type="number" class="jD num" min="0" step="0.01" value="${num(l.debit)||""}"></td><td><input type="number" class="jC num" min="0" step="0.01" value="${num(l.credit)||""}"></td><td><button type="button" class="danger small jX" title="Remove line">✕</button></td>`;
+ if(l.code)row.querySelector(".jA").value=l.code;$("jLines").append(row)}
+function refreshJ(){document.querySelectorAll(".jA").forEach(s=>{const v=s.value;s.innerHTML=acctOpts();if(account(v))s.value=v})}
+function jReset(e){$("jLines").innerHTML="";(e?e.lines:[{},{}]).forEach(jRow);jSum();tr($("jLines"))}
+const jGet=()=>[...$("jLines").rows].map(r=>({code:r.querySelector(".jA").value,debit:r.querySelector(".jD").value,credit:r.querySelector(".jC").value}));
+function jSum(){const L=cleanLines(jGet()),dr=r2(L.reduce((s,l)=>s+l.debit,0)),cr=r2(L.reduce((s,l)=>s+l.credit,0)),d=r2(dr-cr);
+ $("jDr").textContent=money(dr);$("jCr").textContent=money(cr);$("jDiff").className=!d&&dr>0?"success":"muted";
+ $("jDiff").innerHTML=d?`<span>Difference:</span> ${money(Math.abs(d))}`:dr>0?"<span>Balanced</span>":"";tr($("jDiff"))}
+function jCancel(){jEdit=null;$("journalForm").reset();$("jDate").value=td();jReset();$("jTitle").textContent="Record Journal Entry";$("jPost").textContent="Post Journal Entry";$("jCancel").classList.add("hidden");tr($("journal"))}
+$("jAdd").onclick=()=>{jRow();tr($("jLines"))};
+$("jLines").addEventListener("input",e=>{const r=e.target.closest("tr");if(r&&e.target.value){if(e.target.classList.contains("jD"))r.querySelector(".jC").value="";if(e.target.classList.contains("jC"))r.querySelector(".jD").value=""}jSum()});
+$("jLines").addEventListener("change",jSum);
+$("jLines").addEventListener("click",e=>{if(!e.target.closest(".jX"))return;if($("jLines").rows.length>2)e.target.closest("tr").remove();else e.target.closest("tr").querySelectorAll("input").forEach(i=>i.value="");jSum()});
+$("jCancel").onclick=jCancel;
+$("journalForm").addEventListener("submit",e=>{e.preventDefault();
+ const date=$("jDate").value,desc=$("jDescription").value.trim(),lines=cleanLines(jGet());
+ if(jEdit){const x=db.entries.find(y=>y.id===jEdit);if(!x)return jCancel();if(locked(x.date))return toast(lockMsg());
+  const err=checkEntry(date,desc,lines);if(err)return toast(err);Object.assign(x,{date,description:desc,lines});jCancel();save();return toast("Entry updated.")}
+ const err=postEntry(date,desc,lines,"Manual");if(err)return toast(err);jCancel();save();toast("Journal entry successfully posted.")});
+$("jSearch").addEventListener("input",renderJournal);
+const dnames=(e,k)=>{const L=e.lines.filter(l=>num(l[k])>0);return L.map(l=>esc(acctName(l.code))+(L.length>1?` <span class="muted">${fmt(l[k])}</span>`:"")).join("<br>")};
+function renderJournal(){const rows=jRows();
+ $("journalTable").innerHTML=`<table><thead><tr><th>Date</th><th>Description</th><th>Debit</th><th>Credit</th><th class="num">Amount</th><th>Source</th><th>Action</th></tr></thead><tbody>${rows.map(e=>{
+  const lk=locked(e.date),free=!e.reversedBy&&!e.reversalOf,acts=[];
+  if(e.source==="Manual"&&free&&!lk)acts.push(`<button class="secondary small" data-ee="${esc(e.id)}">Edit</button>`);
+  if(free&&e.source!=="Opening")acts.push(`<button class="secondary small" data-re="${esc(e.id)}">Reverse</button>`);
+  if(e.source==="Manual"&&free&&!lk)acts.push(`<button class="danger small" data-de="${esc(e.id)}">Delete</button>`);
+  return`<tr><td>${esc(e.date)}${lk?" 🔒":""}</td><td>${esc(e.description)}${e.reversedBy?' <span class="status">Reversed</span>':""}</td><td>${dnames(e,"debit")}</td><td>${dnames(e,"credit")}</td><td class="num">${money(eAmt(e))}</td><td>${esc(e.source||"Manual")}</td><td>${acts.join(" ")||"—"}</td></tr>`}).join("")}</tbody></table><p class="muted"><b>${rows.length}</b> <span>journal entries displayed.</span></p>`}
+$("journalTable").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.de){const x=db.entries.find(y=>y.id===b.dataset.de);if(x&&locked(x.date))return toast(lockMsg());return ask("Delete this journal entry?",()=>{db.entries=db.entries.filter(y=>y.id!==b.dataset.de);save()})}
+ if(b.dataset.re)return ask("Reverse this entry? A new entry with opposite amounts will be posted with today’s date.",()=>{const err=reverseEntry(b.dataset.re);if(err)return toast(err);save();toast("Entry reversed.")});
+ if(b.dataset.ee){const x=db.entries.find(y=>y.id===b.dataset.ee);if(!x)return;jEdit=x.id;$("jDate").value=x.date;$("jDescription").value=x.description;jReset(x);
+  $("jTitle").textContent="Edit Journal Entry";$("jPost").textContent="Save changes";$("jCancel").classList.remove("hidden");tr($("journal"));$("journalForm").scrollIntoView({behavior:"smooth",block:"center"})}});
+
+// ---------- Ledger ----------
+$("ledgerAccount").addEventListener("change",runLedger);
+function runLedger(){const code=$("ledgerAccount").value,{from,to}=F.ledger,a=account(code);
+ if(!a){$("ledgerResult").innerHTML='<p class="muted">Select an account to view its ledger.</p>';lastLedger=[];return}
+ const n=normal(a),sd=(d,c)=>n?d-c:c-d,fm=v=>`${money(Math.abs(v))} <i>${(v>=0)===n?"Dr":"Cr"}</i>`;
+ let run=0;const rows=[],ex=[["Date","Description","Debit","Credit","Running Balance"]];
+ if(from){const[d,c]=tot(code,"","",from);run=sd(d,c);rows.push(`<tr><td colspan="4"><b>Opening balance</b></td><td class="num">${fm(run)}</td></tr>`);ex.push(["","Opening balance","","",run])}
+ ents(from,to).forEach(e=>e.lines.filter(l=>l.code===code).forEach(l=>{run+=sd(num(l.debit),num(l.credit));
+  rows.push(`<tr><td>${esc(e.date)}</td><td>${esc(e.description)}</td><td class="num">${money(l.debit)}</td><td class="num">${money(l.credit)}</td><td class="num">${fm(run)}</td></tr>`);ex.push([e.date,e.description,num(l.debit),num(l.credit),run])}));
+ $("ledgerResult").innerHTML=`<h3>${esc(acctName(code))}</h3><table><thead><tr><th>Date</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Running Balance</th></tr></thead><tbody>${rows.join("")||'<tr><td colspan="5">No transactions found.</td></tr>'}</tbody></table><p><b>Closing balance:</b> <b>${fm(run)}</b></p>`;
+ lastLedger=ex}
+
+// ---------- Trial balance ----------
+function runTrial(){const date=F.trial.to;let dr=0,cr=0;lastTrial=[["Code","Account","Debit","Credit"]];
+ const rows=db.accounts.map(a=>{const[x,y]=tot(a.code,"",date),v=r2(x-y),d=v>0?v:0,c=v<0?-v:0;dr+=d;cr+=c;lastTrial.push([a.code,a.name,d,c]);
+  return`<tr><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td class="num">${d?money(d):"—"}</td><td class="num">${c?money(c):"—"}</td></tr>`});
+ lastTrial.push(["","TOTAL",dr,cr]);const ok=Math.abs(dr-cr)<.005;
+ $("trialResult").innerHTML=`<p><span>As at:</span> ${date?esc(date):"<span>All dates</span>"}</p><table><thead><tr><th>Code</th><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead><tbody>${rows.join("")}<tr class="total"><td colspan="2">TOTAL</td><td class="num">${money(dr)}</td><td class="num">${money(cr)}</td></tr></tbody></table><p class="${ok?"success":"error"}"><b><span>${ok?"Balanced":"Not balanced"}</span> | <span>Difference:</span> ${money(Math.abs(dr-cr))}</b></p>`}
+
+// ---------- Financial statements ----------
+function runReports(){const{from,to}=F.reports;
+ const act=type=>db.accounts.filter(a=>a.type===type).map(a=>[a,ents(from,to).reduce((s,e)=>s+e.lines.reduce((z,l)=>z+(l.code===a.code?(type==="Revenue"?num(l.credit)-num(l.debit):num(l.debit)-num(l.credit)):0),0),0)]);
+ const rev=act("Revenue"),exp=act("Expense"),sum=x=>x.reduce((s,r)=>s+r[1],0),rT=sum(rev),eT=sum(exp),profit=rT-eT;
+ const row=(l,v)=>`<tr><td>${esc(l)}</td><td class="num">${money(v)}</td></tr>`,tl=(l,v)=>`<tr class="total"><td>${l}</td><td class="num">${money(v)}</td></tr>`;
+ $("plResult").innerHTML=`<p class="muted"><span>Period:</span> ${from?esc(from):"<span>Beginning</span>"} — ${to?esc(to):"<span>Present</span>"}</p><table><tbody><tr><th colspan="2">Revenue</th></tr>${rev.map(r=>row(r[0].name,r[1])).join("")}${tl("Total Revenue",rT)}<tr><th colspan="2">Expenses</th></tr>${exp.map(r=>row(r[0].name,r[1])).join("")}${tl("Total Expenses",eT)}${tl("NET PROFIT / (LOSS)",profit)}</tbody></table>`;
+ const b=balances(to),grp=type=>db.accounts.filter(a=>a.type===type),sm=x=>x.reduce((s,a)=>s+b[a.code],0);
+ const A=grp("Asset"),L=grp("Liability"),E=grp("Equity"),aT=sm(A),lT=sm(L),eq=sm(E)+profit,diff=aT-lT-eq;
+ const lines=x=>x.filter(a=>Math.abs(b[a.code])>.004).map(a=>row(a.code+" - "+a.name,b[a.code])).join("");
+ $("bsResult").innerHTML=`<p class="muted"><span>As at:</span> ${to?esc(to):"<span>Present</span>"}</p><table><tbody><tr><th colspan="2">ASSETS</th></tr>${lines(A)}${tl("Total Assets",aT)}<tr><th colspan="2">LIABILITIES</th></tr>${lines(L)}${tl("Total Liabilities",lT)}<tr><th colspan="2">EQUITY</th></tr>${lines(E)}<tr><td>Current Period Profit / (Loss)</td><td class="num">${money(profit)}</td></tr>${tl("Total Equity",eq)}${tl("Total Liabilities + Equity",lT+eq)}</tbody></table><p class="${Math.abs(diff)<.01?"success":"error"}"><span>Balance Sheet difference:</span> ${money(diff)}. <span>${Math.abs(diff)<.01?"Balanced":"Check opening balances and entries."}</span></p>`;
+ let ci=0,co=0;ents(from,to).forEach(e=>e.lines.forEach(l=>{const a=account(l.code);if(a&&a.type==="Asset"&&/cash|bank/i.test(a.name)){ci+=num(l.debit);co+=num(l.credit)}}));
+ $("cfResult").innerHTML=`<table><tbody>${row("Cash inflows (debits)",ci)}${row("Cash outflows (credits)",co)}${tl("Net cash movement",ci-co)}${row("Closing Cash & Bank Balance",cashTotal(to))}</tbody></table><p class="muted">This is a simplified cash movement summary, not a full indirect-method cash flow statement.</p>`;
+ lastRep=[["Profit & Loss Statement"],["Period",from||"Beginning",to||"Present"],["Revenue"],...rev.map(r=>[r[0].name,r[1]]),["Total Revenue",rT],["Expenses"],...exp.map(r=>[r[0].name,r[1]]),["Total Expenses",eT],["NET PROFIT / (LOSS)",profit],[],["Balance Sheet"],...A.filter(a=>b[a.code]).map(a=>[a.name,b[a.code]]),["Total Assets",aT],...L.filter(a=>b[a.code]).map(a=>[a.name,b[a.code]]),["Total Liabilities",lT],...E.filter(a=>b[a.code]).map(a=>[a.name,b[a.code]]),["Current Period Profit / (Loss)",profit],["Total Equity",eq],[],["Cash Flow Summary"],["Cash inflows (debits)",ci],["Cash outflows (credits)",co],["Net cash movement",ci-co],["Closing Cash & Bank Balance",cashTotal(to)]]}
+
+// ---------- Budget ----------
+$("budgetForm").addEventListener("submit",e=>{e.preventDefault();
+ const err=addBudget($("bPeriod").value,$("bAccount").value,$("bAmount").value);if(err){toast(err);return}e.target.reset();$("bPeriod").value=td().slice(0,7);save()});
+function runBudget(){const rows=bRows();
+ $("budgetResult").innerHTML=`<table><thead><tr><th>Period</th><th>Account</th><th class="num">Budget</th><th class="num">Actual</th><th class="num">Variance</th><th>Utilization</th><th>Action</th></tr></thead><tbody>${rows.map(b=>{const a=bAct(b),p=b.amount?a/b.amount*100:0;
+  return`<tr><td>${esc(b.period)}</td><td>${esc(acctName(b.code))}</td><td class="num">${money(b.amount)}</td><td class="num">${money(a)}</td><td class="num">${money(b.amount-a)}</td><td>${p.toFixed(1)}%<div class="progress"><span style="width:${Math.max(0,Math.min(100,p))}%"></span></div></td><td><button class="danger small" data-db="${esc(b.id)}">Delete</button></td></tr>`}).join("")}</tbody></table><p class="muted"><b>${rows.length}</b> <span>budget lines.</span></p>`}
+$("budgetResult").addEventListener("click",e=>{const b=e.target.closest("[data-db]");if(!b)return;
+ ask("Delete this budget line?",()=>{db.budgets=db.budgets.filter(x=>x.id!==b.dataset.db);save()})});
+
+// ---------- Receivables and payables ----------
+function invDefaults(){const d=$("iDate").value||td();if(!$("iDue").dataset.t)$("iDue").value=addDays(d,db.settings.terms);if(!$("iVat").dataset.t)$("iVat").value=vatRateFor(d);invPreview()}
+function invPreview(){const n=num($("iAmount").value),v=Math.round(n*num($("iVat").value))/100;$("iTotal").innerHTML=`<span>VAT</span>: ${money(v)} | <span>Total</span>: <b>${money(n+v)}</b>`;tr($("iTotal"))}
+$("iDate").addEventListener("change",invDefaults);
+["iDue","iVat"].forEach(i=>$(i).addEventListener("input",()=>{$(i).dataset.t="1";invPreview()}));
+$("iAmount").addEventListener("input",invPreview);
+$("invoiceForm").addEventListener("submit",e=>{e.preventDefault();
+ const err=addInv($("iType").value,$("iParty").value,$("iRef").value,$("iDate").value,$("iAccount").value,$("iAmount").value,$("iVat").value,$("iDue").value);
+ if(err){toast(err);return}e.target.reset();$("iDue").dataset.t="";$("iVat").dataset.t="";$("iDate").value=td();invDefaults();save();toast("Invoice/bill recorded.")});
+function agingData(){const r={AR:[0,0,0,0,0],AP:[0,0,0,0,0]},now=new Date(td()+"T00:00:00");
+ db.invoices.forEach(i=>{if(i.void)return;const o=i.amount-i.paid;if(o<=.004)return;const d=Math.round((now-new Date((i.due||i.date)+"T00:00:00"))/864e5);r[i.type][d<=0?0:d<=30?1:d<=60?2:d<=90?3:4]+=o});return r}
+const AGE=["Current","1–30 days","31–60 days","61–90 days","Over 90 days"];
+function renderAging(){const r=agingData(),row=(k,l)=>`<tr><td>${l}</td>${r[k].map(v=>`<td class="num">${money(v)}</td>`).join("")}<td class="num"><b>${money(r[k].reduce((s,v)=>s+v,0))}</b></td></tr>`;
+ $("agingTable").innerHTML=`<table><thead><tr><th></th>${AGE.map(a=>`<th class="num">${a}</th>`).join("")}<th class="num">Total</th></tr></thead><tbody>${row("AR","Receivables")}${row("AP","Payables")}</tbody></table>`}
+function renderInvoices(){const rows=iRows(),open=db.invoices.filter(i=>!i.void&&i.amount-i.paid>.004);
+ $("invoiceTable").innerHTML=`<table><thead><tr><th>Type</th><th>Party</th><th>Reference</th><th>Date</th><th>Due Date</th><th class="num">Net</th><th class="num">VAT</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Outstanding</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows.map(i=>{const s=invStatus(i);
+  return`<tr><td>${i.type==="AR"?"Receivable":"Payable"}</td><td>${esc(i.party)}</td><td>${esc(i.ref)}</td><td>${esc(i.date)}</td><td>${esc(i.due||"")}</td><td class="num">${money(i.net??i.amount)}</td><td class="num">${money(i.vat||0)}</td><td class="num">${money(i.amount)}</td><td class="num">${money(i.paid)}</td><td class="num">${money(i.void?0:i.amount-i.paid)}</td><td><span class="status${s==="Overdue"?" over":s==="Void"?" void":""}">${s}</span></td><td>${!i.void&&i.paid<=.004?`<button class="danger small" data-vi="${esc(i.id)}">Void</button>`:"—"}</td></tr>`}).join("")}</tbody></table><p><span>Outstanding invoices:</span> <b>${open.length}</b></p>`;
+ const old=$("sInvoice").value;
+ $("sInvoice").innerHTML='<option value="">Select outstanding invoice</option>'+open.map(i=>`<option value="${esc(i.id)}">${i.type} | ${esc(i.party)}${i.ref?" | "+esc(i.ref):""} | ${money(i.amount-i.paid)}</option>`).join("");$("sInvoice").value=open.some(i=>i.id===old)?old:"";
+ renderAging()}
+$("invoiceTable").addEventListener("click",e=>{const b=e.target.closest("[data-vi]");if(!b)return;const inv=db.invoices.find(i=>i.id===b.dataset.vi);if(!inv)return;
+ const en=db.entries.find(x=>x.invId===inv.id&&x.source==="Invoice");
+ if(!en)return toast("This older entry is linked to an invoice and cannot be reversed automatically. Post a correcting entry instead.");
+ ask("Void this invoice? A reversing entry will be posted with today’s date.",()=>{const err=reverseEntry(en.id);if(err)return toast(err);save();toast("Invoice voided.")})});
+$("sInvoice").addEventListener("change",()=>{const i=db.invoices.find(x=>x.id===$("sInvoice").value);$("sAmount").value=i?Math.max(0,i.amount-i.paid).toFixed(2):""});
+$("settleForm").addEventListener("submit",e=>{e.preventDefault();
+ const inv=db.invoices.find(x=>x.id===$("sInvoice").value),date=$("sDate").value,bank=$("sBank").value,amount=r2($("sAmount").value);
+ if(!inv||inv.void||!date||!bank||amount<=0||amount>inv.amount-inv.paid+.001)return toast("Check invoice and settlement amount. It cannot exceed the outstanding balance.");
+ const ctl=inv.type==="AR"?"1100":"2010";
+ const err=postEntry(date,(inv.type==="AR"?"Customer receipt: ":"Supplier payment: ")+inv.party+(inv.ref?" ("+inv.ref+")":""),inv.type==="AR"?[{code:bank,debit:amount},{code:ctl,credit:amount}]:[{code:ctl,debit:amount},{code:bank,credit:amount}],"Settlement",{invId:inv.id});
+ if(err)return toast(err);inv.paid=r2(inv.paid+amount);e.target.reset();$("sDate").value=td();save();toast("Settlement recorded.")});
+
+// ---------- Profile and wallet ----------
+const PF=[["name","Full name"],["title","Job title"],["company","Company / Organization"],["email","Email"],["phone","Phone"],["country","Country"],["city","City"],["address","Address"],["tin","Tax ID (TIN)"],["cur","Default currency"],["bio","About me"]];
+function fillProfile(){$("profileForm").innerHTML=PF.map(([k,l])=>`<div class="field"><label>${l}</label>${k==="cur"?`<select id="p_cur"><option>TJS</option><option>USD</option><option>EUR</option><option>RUB</option><option>CNY</option></select>`:k==="bio"?'<textarea id="p_bio" rows="3"></textarea>':`<input id="p_${k}" name="${k}" autocomplete="${({name:"name",title:"organization-title",company:"organization",email:"email",phone:"tel",country:"country-name",city:"address-level2",address:"street-address"})[k]||"off"}"${k==="email"?' type="email"':""}>`}</div>`).join("")+"<button>Save Profile</button>";
+ PF.forEach(([k])=>{$("p_"+k).value=db.profile[k]||(k==="cur"?"TJS":"")})}
+$("profileForm").addEventListener("submit",e=>{e.preventDefault();PF.forEach(([k])=>db.profile[k]=$("p_"+k).value.trim());save();toast("Profile saved")});
+function renderProfile(){const p=db.profile,nm=p.name||"",ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join("")||"👤";
+ const filled=PF.filter(([k])=>k!=="cur"&&p[k]).length,pct=Math.round(filled/(PF.length-1)*100);
+ $("pAvatar").textContent=ini;$("hAvatar").textContent=ini;$("pName").textContent=nm||t("Your name");$("pSub").textContent=[p.title,p.company].filter(Boolean).join(" · ");
+ $("pBar").style.width=pct+"%";$("pPct").textContent=pct+"%"}
+$("walletForm").addEventListener("submit",e=>{e.preventDefault();const o=num($("wOpen").value);
+ db.wallets.push({id:id(),name:$("wName").value.trim(),type:$("wType").value,cur:$("wCur").value,bal:o,tx:o>0?[{date:td(),kind:"Deposit",amount:o,note:"Opening Balance"}]:[]});
+ e.target.reset();$("wOpen").value=0;save()});
+$("txForm").addEventListener("submit",e=>{e.preventDefault();const w=db.wallets.find(x=>x.id===$("xWallet").value),k=$("xKind").value,a=num($("xAmt").value);
+ if(!w)return toast("Add a wallet first");if(a<=0)return;if(k==="Withdrawal"&&a>w.bal+.001)return toast("Insufficient wallet balance");
+ w.bal+=k==="Deposit"?a:-a;w.tx.push({date:$("xDate").value,kind:k,amount:a,note:$("xNote").value.trim()});
+ e.target.reset();$("xDate").value=td();save()});
+function renderWallet(){const W=db.wallets,by={};W.forEach(w=>by[w.cur]=(by[w.cur]||0)+w.bal);
+ $("walletTotals").innerHTML=Object.keys(by).map(c=>`<span class="tag">${esc(c)}: <b>${fmt(by[c])}</b></span>`).join("")||'<p class="muted">No wallets yet.</p>';
+ $("walletList").innerHTML=W.map(w=>`<div class="card"><small>${esc(w.type)}</small><div><b>${esc(w.name)}</b></div><strong>${fmt(w.bal)} ${esc(w.cur)}</strong><br><button class="danger small" data-dw="${esc(w.id)}">Delete</button></div>`).join("");
+ const old=$("xWallet").value;$("xWallet").innerHTML=W.map(w=>`<option value="${esc(w.id)}">${esc(w.name)} (${esc(w.cur)})</option>`).join("");if(W.some(w=>w.id===old))$("xWallet").value=old;
+ const tx=W.flatMap(w=>w.tx.map(x=>({...x,w}))).sort((a,b)=>a.date<b.date?1:-1).slice(0,15);
+ $("walletTx").innerHTML=tx.length?`<table><thead><tr><th>Date</th><th>Wallet</th><th>Type</th><th class="num">Amount</th><th>Note</th></tr></thead><tbody>${tx.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.w.name)}</td><td>${esc(x.kind)}</td><td class="num ${x.kind==="Deposit"?"green":"red"}">${x.kind==="Deposit"?"+":"-"}${fmt(x.amount)} ${esc(x.w.cur)}</td><td>${esc(x.note)}</td></tr>`).join("")}</tbody></table>`:'<p class="muted">No transactions yet.</p>'}
+$("walletList").addEventListener("click",e=>{const b=e.target.closest("[data-dw]");if(!b)return;ask("Delete this wallet?",()=>{db.wallets=db.wallets.filter(w=>w.id!==b.dataset.dw);save()})});
+
+// ---------- Backup ----------
+$("backupDownload").onclick=()=>{const s=JSON.stringify(db,null,2);dl("FinancePro_Backup_"+td()+".json",s,s)};
+$("restoreButton").onclick=async()=>{const f=$("restoreFile").files[0];if(!f)return toast("Select a backup file first.");
+ ask("This will replace all current FinancePro data. Continue?",async()=>{try{let d=JSON.parse(await f.text());if(d&&d.fpEnc)d=await decBackup(d,$("restorePw").value);
+  if(!["accounts","entries","budgets","invoices"].every(k=>Array.isArray(d[k])))throw Error("Invalid backup structure");
+  const codes=new Set(d.accounts.map(a=>a.code));
+  for(const e of d.entries){if(!Array.isArray(e.lines)||!e.lines.length)throw Error("Invalid journal entry");
+   const dr=e.lines.reduce((s,l)=>s+num(l.debit),0),cr=e.lines.reduce((s,l)=>s+num(l.credit),0);
+   if(Math.abs(dr-cr)>.005||e.lines.some(l=>!codes.has(l.code)))throw Error("Unbalanced entry or unknown account")}
+  db=migrate(d);fillProfile();fillSettings();jCancel();save();toast("Backup restored successfully.")}catch(err){toast(t("Could not restore backup")+": "+err.message)}})};
+$("resetData").onclick=()=>ask("This permanently deletes all FinancePro data in this browser. Download a backup first. Continue?",()=>{
+ db=migrate({});fillProfile();fillSettings();jCancel();save();toast("Application reset.")});
+
+// ---------- Charts (inline SVG, no library) ----------
+const MON_TJ=["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"];
+function monLabel(ym){const[y,m]=ym.split("-").map(Number);const yy=" "+String(y).slice(2);if(lang==="tj")return MON_TJ[m-1]+yy;
+ try{return new Date(y,m-1,1).toLocaleString(lang==="ru"?"ru-RU":"en-US",{month:"short"}).replace(".","")+yy}catch(e){return ym}}
+function last12(){const n=new Date(),r=[];for(let i=11;i>=0;i--)r.push(iso(new Date(n.getFullYear(),n.getMonth()-i,1)).slice(0,7));return r}
+const monthEnd=ym=>{const[y,m]=ym.split("-").map(Number);return iso(new Date(y,m,0))};
+const short=v=>{const a=Math.abs(v),s=v<0?"-":"";return s+(a>=1e6?+(a/1e6).toFixed(a>=1e7?0:1)+"M":a>=1e3?+(a/1e3).toFixed(a>=1e4?0:1)+"K":+a.toFixed(0))};
+function niceMax(v){if(!(v>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
+const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
+function vPath(x,top,w,h,up){const r=Math.min(4,w/2,h);return up?`M${x},${top+h}V${top+r}Q${x},${top} ${x+r},${top}H${x+w-r}Q${x+w},${top} ${x+w},${top+r}V${top+h}Z`:`M${x},${top}V${top+h-r}Q${x},${top+h} ${x+r},${top+h}H${x+w-r}Q${x+w},${top+h} ${x+w},${top+h-r}V${top}Z`}
+function hPath(x,y,w,h){const r=Math.min(4,w,h/2);return`M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`}
+function tipShow(ev,html){const el=$("tip");el.innerHTML=html;el.style.display="block";const x=Math.min(ev.clientX+14,innerWidth-el.offsetWidth-8),y=Math.max(8,ev.clientY-el.offsetHeight-10);el.style.left=x+"px";el.style.top=y+"px"}
+const tipHide=()=>{$("tip").style.display="none"};
+function scaleY(vals,P,ih){const hi=Math.max(0,...vals),lo=Math.min(0,...vals),mx=hi>0?niceMax(hi):0,mn=lo<0?-niceMax(-lo):0,rng=(mx-mn)||1;
+ return{y:v=>P.t+ih*(mx-v)/rng,ticks:[mx,mx/2,0,mn/2,mn].filter((v,i,a)=>a.indexOf(v)===i)}}
+function frame(W,H,P,sc,labels,gw){let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+ sc.ticks.forEach(v=>{s+=`<line class="gl" x1="${P.l}" x2="${W-P.r}" y1="${sc.y(v)}" y2="${sc.y(v)}"/><text class="ax" x="${P.l-6}" y="${sc.y(v)+4}" text-anchor="end">${short(v)}</text>`});
+ const step=gw<34?2:1;labels.forEach((lb,i)=>{if(i%step===0)s+=`<text class="ax" x="${P.l+gw*i+gw/2}" y="${H-8}" text-anchor="middle">${esc(lb)}</text>`});return s}
+function colChart(el,labels,series,head){const W=Math.max(300,el.clientWidth||560),H=220,P={l:44,r:8,t:10,b:26},iw=W-P.l-P.r,ih=H-P.t-P.b,gw=iw/labels.length,n=series.length;
+ const sc=scaleY(series.flatMap(s=>s.values),P,ih),y0=sc.y(0),bw=Math.max(3,Math.min(20,(gw*0.72-(n-1)*2)/n));
+ let s=frame(W,H,P,sc,labels,gw);
+ labels.forEach((lb,i)=>{const cx=P.l+gw*i+gw/2,tot=n*bw+(n-1)*2;
+  series.forEach((se,j)=>{const v=se.values[i],x=cx-tot/2+j*(bw+2),h=Math.abs(sc.y(v)-y0);if(h>.5)s+=`<path d="${vPath(x,v>=0?sc.y(v):y0,bw,h,v>=0)}" fill="var(${se.c})"/>`});
+  s+=`<rect x="${P.l+gw*i}" y="${P.t}" width="${gw}" height="${ih}" fill="transparent" data-i="${i}"/>`});
+ s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y0}" y2="${y0}" stroke="var(--muted)" stroke-width="1"/></svg>`;mountChart(el,s,labels,series,head)}
+function lineChart(el,labels,series){const W=Math.max(300,el.clientWidth||560),H=220,P={l:44,r:12,t:12,b:26},iw=W-P.l-P.r,ih=H-P.t-P.b,gw=iw/labels.length;
+ const sc=scaleY(series.flatMap(s=>s.values),P,ih),X=i=>P.l+gw*i+gw/2;
+ let s=frame(W,H,P,sc,labels,gw)+`<line x1="${P.l}" x2="${W-P.r}" y1="${sc.y(0)}" y2="${sc.y(0)}" stroke="var(--muted)" stroke-width="1"/><line class="xh" y1="${P.t}" y2="${P.t+ih}" stroke="var(--muted)" stroke-dasharray="3 3" style="visibility:hidden"/>`;
+ series.forEach(se=>{s+=`<path d="${se.values.map((v,i)=>(i?"L":"M")+X(i)+","+sc.y(v)).join("")}" fill="none" stroke="var(${se.c})" stroke-width="2" stroke-linejoin="round"/>`;
+  se.values.forEach((v,i)=>{s+=`<circle cx="${X(i)}" cy="${sc.y(v)}" r="4" fill="var(${se.c})" stroke="var(--w)" stroke-width="2"/>`})});
+ labels.forEach((lb,i)=>{s+=`<rect x="${P.l+gw*i}" y="${P.t}" width="${gw}" height="${ih}" fill="transparent" data-i="${i}"/>`});
+ s+="</svg>";mountChart(el,s,labels,series)}
+function hbarChart(el,items,name,head){const W=Math.max(300,el.clientWidth||560),rowH=30,P={l:Math.min(180,W*0.4),r:64,t:4},H=P.t+items.length*rowH+4,mx=niceMax(Math.max(...items.map(x=>Math.abs(x.v)))),iw=W-P.l-P.r;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+ items.forEach((it,i)=>{const y=P.t+i*rowH,w=iw*Math.abs(it.v)/mx;
+  s+=`<text class="ax" x="${P.l-8}" y="${y+rowH/2+4}" text-anchor="end">${esc(trunc(it.l,26))}</text>`+(w>.5?`<path d="${hPath(P.l,y+7,w,rowH-14)}" fill="var(--s1)"/>`:"")+`<text class="ax" x="${P.l+w+6}" y="${y+rowH/2+4}">${short(it.v)}</text><rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent" data-i="${i}"/>`});
+ s+="</svg>";mountChart(el,s,items.map(x=>x.l),[{n:name,c:"--s1",values:items.map(x=>x.v)}],head)}
+function mountChart(el,svg,labels,series,head){const showT=el.dataset.table==="1";
+ const leg=series.length>1?`<div class="legend">${series.map(s=>`<span><i style="background:var(${s.c})"></i>${esc(s.n)}</span>`).join("")}</div>`:"";
+ const tbl=`<table><thead><tr><th>${esc(head||"Month")}</th>${series.map(s=>`<th class="num">${esc(s.n)}</th>`).join("")}</tr></thead><tbody>${labels.map((l,i)=>`<tr><td>${esc(l)}</td>${series.map(s=>`<td class="num">${money(s.values[i])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+ el.innerHTML=leg+(showT?tbl:svg)+`<button type="button" class="linkbtn" data-tt>${showT?"Show chart":"Show table"}</button>`;
+ el.querySelector("[data-tt]").onclick=()=>{el.dataset.table=showT?"":"1";renderDashboard()};
+ const sv=el.querySelector("svg");if(!sv)return;
+ const move=ev=>{const r=ev.target.closest("[data-i]");if(!r)return tipHide();const i=+r.dataset.i,xh=sv.querySelector(".xh");
+  if(xh){const cx=+r.getAttribute("x")+ +r.getAttribute("width")/2;xh.setAttribute("x1",cx);xh.setAttribute("x2",cx);xh.style.visibility="visible"}
+  tipShow(ev,`<b>${esc(labels[i])}</b>`+series.map(s=>`<div><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(${s.c});margin-right:6px"></i>${esc(t(s.n))}: <b>${money(s.values[i])}</b></div>`).join(""))};
+ sv.addEventListener("mousemove",move);sv.addEventListener("click",move);
+ sv.addEventListener("mouseleave",()=>{tipHide();const xh=sv.querySelector(".xh");if(xh)xh.style.visibility="hidden"})}
+const empty=el=>{el.innerHTML='<p class="muted">No data yet.</p>'};
+
+// ---------- Dashboard ----------
+function renderDashboard(){const inc=typeTotal("Revenue"),exp=typeTotal("Expense"),b=balances();
+ $("dIncome").textContent=money(inc);$("dExpense").textContent=money(exp);$("dProfit").textContent=money(inc-exp);$("dCash").textContent=money(cashTotal());
+ $("dEntries").textContent=db.entries.length;$("dAccounts").textContent=db.accounts.length;
+ const raw=db.accounts.map(a=>{const[x,y]=tot(a.code,"","");return r2(x-y)}),dr=raw.reduce((s,v)=>s+Math.max(0,v),0),cr=raw.reduce((s,v)=>s+Math.max(0,-v),0);
+ $("dBalanceStatus").innerHTML=Math.abs(dr-cr)<.005?"<span>Balanced</span>":`<span>Difference:</span> ${money(Math.abs(dr-cr))}`;
+ $("recentEntries").innerHTML=db.entries.slice(-5).reverse().map(e=>`<p>${esc(e.date)} | ${esc(e.description)} | ${money(eAmt(e))}</p>`).join("")||'<p class="muted">No journal entries yet.</p>';
+ const M=last12(),L=M.map(monLabel),mi={};M.forEach((m,i)=>mi[m]=i);const I=M.map(()=>0),X=M.map(()=>0),yr=td().slice(0,4),top={};
+ db.entries.forEach(e=>{const k=mi[e.date.slice(0,7)];e.lines.forEach(l=>{const a=account(l.code);if(!a)return;
+  if(a.type==="Revenue"&&k!=null)I[k]+=num(l.credit)-num(l.debit);
+  if(a.type==="Expense"){const v=num(l.debit)-num(l.credit);if(k!=null)X[k]+=v;if(e.date.slice(0,4)===yr)top[a.code]=(top[a.code]||0)+v}})});
+ const any=db.entries.length>0;
+ if(I.some(v=>v)||X.some(v=>v))colChart($("cIncExp"),L,[{n:"Income",c:"--s1",values:I.map(r2)},{n:"Expenses",c:"--s2",values:X.map(r2)}]);else empty($("cIncExp"));
+ if(I.some(v=>v)||X.some(v=>v))lineChart($("cProfit"),L,[{n:"Net profit",c:"--s1",values:I.map((v,i)=>r2(v-X[i]))}]);else empty($("cProfit"));
+ const C=M.map(m=>r2(cashTotal(monthEnd(m))));if(any&&C.some(v=>v))lineChart($("cCash"),L,[{n:"Cash & bank",c:"--s1",values:C}]);else empty($("cCash"));
+ let T=Object.entries(top).filter(([,v])=>Math.abs(v)>.004).sort((a,b)=>b[1]-a[1]).map(([c,v])=>({l:account(c).name,v:r2(v)}));
+ if(T.length>6){const o=T.slice(5).reduce((s,x)=>s+x.v,0);T=T.slice(0,5).concat([{l:t("Other"),v:r2(o)}])}
+ if(T.length)hbarChart($("cTopExp"),T,"Amount","Account");else empty($("cTopExp"));
+ const profit=inc-exp,bs=[{l:t("Assets"),v:r2(byType("Asset"))},{l:t("Liabilities"),v:r2(byType("Liability"))},{l:t("Equity (incl. profit)"),v:r2(byType("Equity")+profit)}];
+ if(bs.some(x=>x.v))hbarChart($("cBS"),bs,"Amount","Account");else empty($("cBS"));
+ const ag=agingData();if(ag.AR.some(v=>v)||ag.AP.some(v=>v))colChart($("cAging"),AGE.map(a=>t(a)),[{n:"Receivables",c:"--s1",values:ag.AR.map(r2)},{n:"Payables",c:"--s2",values:ag.AP.map(r2)}],"Age");else empty($("cAging"));
+ tr($("dashboard"))}
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if($("dashboard").classList.contains("active"))renderDashboard()},200)});
+
+// ---------- Settings ----------
+function fillSettings(){const s=db.settings;$("setLock").value=s.lockDate||"";$("setTerms").value=s.terms;
+ $("setVatOut").innerHTML=acctOpts(["Liability"]);$("setVatOut").value=s.vatOut;$("setVatIn").innerHTML=acctOpts(["Asset"]);$("setVatIn").value=s.vatIn}
+$("setForm").addEventListener("submit",e=>{e.preventDefault();const s=db.settings,tm=Math.round(num($("setTerms").value));
+ if(tm<0||tm>365)return toast("Payment terms must be between 0 and 365 days.");
+ const lk=$("setLock").value;
+ const go2=()=>{s.lockDate=lk;s.terms=tm;s.vatOut=$("setVatOut").value;s.vatIn=$("setVatIn").value;document.activeElement.blur();save();fillSettings();invDefaults();toast("Settings saved.")};
+ if(lk&&lk!==s.lockDate)ask(t("Lock all records up to")+" "+lk+"?",go2);else go2()});
+
+function updateAll(){
+ setSelect("ledgerAccount");setSelect("bAccount",["Expense"]);setSelect("iAccount",["Revenue","Expense"]);setSelect("sBank",["Asset"]);refreshJ();
+ renderAccounts();renderOB();renderJournal();runLedger();runTrial();runReports();runBudget();renderInvoices();renderDashboard();renderWallet();renderProfile();if(!busy("setForm"))fillSettings();
+ $("storageInfo").innerHTML=`<span>Accounts:</span> ${db.accounts.length} | <span>Journal entries</span>: ${db.entries.length} | <span>Budgets</span>: ${db.budgets.length} | <span>Invoices</span>: ${db.invoices.length}`;
+ tr(document.body)}
+
+// ---------- Security: PIN lock and encrypted backup ----------
+const enc=new TextEncoder();
+const b64=u=>{u=new Uint8Array(u);let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const pbk=(pw,use)=>crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,use);
+async function aesKey(pw,salt){return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},await pbk(pw,["deriveKey"]),{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function encBackup(pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await aesKey(pw,salt),enc.encode(JSON.stringify(db)));
+ return JSON.stringify({fpEnc:1,salt:b64(salt),iv:b64(iv),data:b64(ct)})}
+async function decBackup(o,pw){try{const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(o.iv)},await aesKey(pw,ub(o.salt)),ub(o.data));return JSON.parse(new TextDecoder().decode(pt))}catch(e){throw Error(t("Wrong password or damaged file"))}}
+async function pinHash(pin,salt){return b64(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},await pbk(pin,["deriveBits"]),256))}
+const CFG=window.FP_CONFIG||{};
+const sb=(window.supabase&&CFG.url&&CFG.key&&!/YOUR_/.test(CFG.url))?supabase.createClient(CFG.url,CFG.key,{auth:{flowType:"implicit",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+const cfgMsg=()=>window.supabase?"Cloud is not configured yet. Open index.html and fill in FP_CONFIG (see README).":"Could not load the cloud library. Reload the page and check your internet connection.";
+const authHash=/access_token|type=recovery|error_description/.test(location.hash);
+let uid=null,mode="in",rec=/type=recovery/.test(location.hash),st;
+const lerr=(m,ok)=>{$("lockErr").className=ok?"success":"error";$("lockErr").textContent=m;tr($("lock"))};
+const em=e=>/invalid login/i.test(e.message)?"Wrong email or password":/not confirmed/i.test(e.message)?"Please confirm your email first (check your inbox).":e.message;
+const ALL=["aName2","aMail","lUser","rUser","aCode2","lockIn","lockIn2","fPass","aRemL"];
+const SHOW={in:["lUser","lockIn"],reg:["aName2","aMail","lockIn","lockIn2"],forgot:["aMail"],reset:["fPass"]};
+const BTN={in:"Sign in",reg:"Create account",forgot:"Send reset link",reset:"Save new password"};
+const MSG={in:"Sign in with your email and password.",reg:"Create your account. Your data will be saved securely in the cloud.",forgot:"Enter your email and we will send you a reset link.",reset:"Enter a new password to finish resetting."};
+function setMode(m){mode=m;ALL.forEach(i=>$(i).classList.toggle("hidden",!SHOW[m].includes(i)));$("lockMsg").textContent=MSG[m];$("lockBtnT").textContent=BTN[m];
+ $("tabIn").classList.toggle("on",m!=="reg");$("tabReg").classList.toggle("on",m==="reg");$("forgotBtn").classList.toggle("hidden",m==="forgot"||m==="reset");$("tabs").classList.toggle("hidden",m==="reset");lerr("")}
+function lockUp(){$("lock").classList.remove("hidden");$("recBox").classList.add("hidden");$("authForm").classList.remove("hidden");
+ ["aName2","aMail","lUser","lockIn","lockIn2","fPass"].forEach(i=>$(i).value="");setMode("in");$("lUser").focus();
+ if(!sb)lerr(cfgMsg())}
+function openApp(){$("lock").classList.add("hidden");lerr("");["lockIn","lockIn2","fPass"].forEach(i=>$(i).value="");go(hashPage())}
+function setSync(k){const e=$("syncBadge");e.textContent={saving:"Saving…",ok:"Saved ✓",error:"Not saved!"}[k]||"";tr(e)}
+let stamp=null,saving=false,conflictOpen=false,isAdmin=false;
+function purgeLocal(){try{Object.keys(localStorage).filter(k=>/^financepro_/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+async function cloudSave(){if(!sb||!uid)return;if(saving){clearTimeout(st);st=setTimeout(()=>{st=0;cloudSave()},800);return}saving=true;
+ try{const now=new Date().toISOString();
+  const q=stamp?sb.from("user_data").update({data:db,updated_at:now}).eq("user_id",uid).eq("updated_at",stamp):sb.from("user_data").upsert({user_id:uid,data:db,updated_at:now});
+  const{data,error}=await q.select("updated_at");if(error)throw error;
+  if(!data||!data.length){setSync("error");conflict();return}
+  stamp=data[0].updated_at;setSync("ok")}
+ catch(e){console.error(e);setSync("error")}finally{saving=false}}
+async function reloadLatest(msg){try{await cloudLoad();fillProfile();fillSettings();jCancel();updateAll();setSync("ok");if(msg)toast(msg)}catch(e){toast("Could not load your data. Check your connection.")}}
+function conflict(){if(conflictOpen)return;conflictOpen=true;
+ ask("Your data was changed on another device. Load the latest version? The last change you made here will not be saved.",()=>{conflictOpen=false;reloadLatest("Loaded the latest data.")});
+ $("dlgN").onclick=()=>{conflictOpen=false;$("dlg").classList.add("hidden")}}
+document.addEventListener("visibilitychange",async()=>{if(document.visibilityState!=="visible"||!sb||!uid||st||saving||!stamp)return;
+ const{data}=await sb.from("user_data").select("updated_at").eq("user_id",uid).maybeSingle();
+ if(data&&data.updated_at!==stamp)reloadLatest("Updated with your latest data from another device.")});
+async function cloudLoad(){const{data,error}=await sb.from("user_data").select("data,updated_at").eq("user_id",uid).maybeSingle();if(error)throw error;
+ if(data&&data.data&&Array.isArray(data.data.accounts)){db=migrate(data.data);stamp=data.updated_at}else{db=migrate({});stamp=null;await cloudSave()}}
+async function enter(session){uid=session.user.id;KEY="financepro_"+uid;purgeLocal();
+ const blk=await sb.rpc("is_blocked");if(blk&&blk.data===true){await sb.auth.signOut();uid=null;lockUp();return lerr("Your account has been blocked. Contact the administrator.")}
+ await cloudLoad();fillProfile();fillSettings();
+ const m=session.user.user_metadata||{};let ch=false;if(!db.profile.email){db.profile.email=session.user.email;ch=true}if(m.full_name&&!db.profile.name){db.profile.name=m.full_name;ch=true}
+ if(ch)save();else updateAll();setSync("ok");openApp();loadAdmin()}
+async function signOut(){if(st){clearTimeout(st);st=0;await cloudSave()}if(sb)await sb.auth.signOut();purgeLocal();uid=null;stamp=null;isAdmin=false;KEY="financepro_complete_v1";
+ db=migrate({});$("navAdmin").classList.add("hidden");$("annBar").classList.add("hidden");fillProfile();fillSettings();jCancel();updateAll();setSync("");lockUp()}
+
+// ---------- Admin and announcements ----------
+async function loadAdmin(){if(!sb||!uid)return;loadAnn();const{data}=await sb.rpc("is_admin");isAdmin=data===true;$("navAdmin").classList.toggle("hidden",!isAdmin);tr($("navigation"))}
+const when=v=>v?esc(String(v).slice(0,16).replace("T"," ")):"—";
+async function admLoad(){if(!sb||!uid||!isAdmin)return;const{data,error}=await sb.rpc("admin_list_users");
+ if(error){$("admUsers").innerHTML=`<p class="error">${esc(error.message)}</p>`;return}
+ $("admUsers").innerHTML=`<p class="muted"><span>Users</span>: <b>${data.length}</b></p><table><thead><tr><th>Email</th><th>Signed up</th><th>Last sign-in</th><th>Last saved</th><th>Status</th><th>Action</th></tr></thead><tbody>${data.map(u=>`<tr><td>${esc(u.email)}${u.is_admin?' <span class="status">Admin</span>':""}</td><td>${when(u.created_at)}</td><td>${when(u.last_sign_in_at)}</td><td>${when(u.last_saved)}</td><td>${u.blocked?'<span class="status over">Blocked</span>':'<span class="status">Active</span>'}</td><td>${u.id===uid?"—":`<button class="${u.blocked?"secondary":"danger"} small" data-ub="${esc(u.id)}" data-b="${u.blocked?0:1}">${u.blocked?"Unblock":"Block"}</button>`}</td></tr>`).join("")}</tbody></table>`;
+ const a=await sb.from("announcements").select("id,message,created_at,active").order("created_at",{ascending:false});
+ $("admAnn").innerHTML=(a.data||[]).map(x=>`<div class="notice"><div>${esc(x.message)}</div><div class="muted">${when(x.created_at)} · <span>${x.active?"Visible":"Hidden"}</span> <button type="button" class="secondary small" data-ah="${x.id}" data-v="${x.active?0:1}">${x.active?"Hide":"Show"}</button> <button type="button" class="danger small" data-ad="${x.id}">Delete</button></div></div>`).join("")||'<p class="muted">No announcements yet.</p>';
+ tr($("admin"))}
+$("admRefresh").onclick=admLoad;
+$("admUsers").addEventListener("click",e=>{const b=e.target.closest("[data-ub]");if(!b)return;const blk=b.dataset.b==="1";
+ ask(blk?"Block this user? They will not be able to load or save their data.":"Unblock this user?",async()=>{const{error}=await sb.rpc("admin_set_blocked",{target:b.dataset.ub,block:blk});if(error)return toast(error.message);toast(blk?"User blocked.":"User unblocked.");admLoad()})});
+$("annForm").addEventListener("submit",async e=>{e.preventDefault();const m=$("annMsg").value.trim();if(!m||!sb)return;
+ const{error}=await sb.from("announcements").insert({message:m});if(error)return toast(error.message);$("annMsg").value="";toast("Announcement posted.");admLoad();loadAnn()});
+$("admAnn").addEventListener("click",async e=>{const h=e.target.closest("[data-ah]"),d=e.target.closest("[data-ad]");
+ if(h){const{error}=await sb.from("announcements").update({active:h.dataset.v==="1"}).eq("id",h.dataset.ah);if(error)return toast(error.message);admLoad();loadAnn()}
+ if(d)ask("Delete this announcement?",async()=>{const{error}=await sb.from("announcements").delete().eq("id",d.dataset.ad);if(error)return toast(error.message);admLoad();loadAnn()})});
+async function loadAnn(){if(!sb||!uid)return;const{data}=await sb.from("announcements").select("id,message").eq("active",true).order("created_at",{ascending:false}).limit(1);
+ const x=data&&data[0];let seen="";try{seen=sessionStorage.getItem("fp_ann")||""}catch(e){}
+ if(x&&String(x.id)!==seen){$("annText").textContent=x.message;$("annBar").classList.remove("hidden");$("annX").onclick=()=>{try{sessionStorage.setItem("fp_ann",String(x.id))}catch(e){}$("annBar").classList.add("hidden")}}
+ else $("annBar").classList.add("hidden")}
+const okMail=x=>/^\S+@\S+\.\S+$/.test(x);
+async function doSignIn(){const{data,error}=await sb.auth.signInWithPassword({email:$("lUser").value.trim().toLowerCase(),password:$("lockIn").value});if(error)return lerr(em(error));await enter(data.session)}
+async function doReg(){const name=$("aName2").value.trim(),mail=$("aMail").value.trim().toLowerCase(),w=$("lockIn").value;
+ if(!okMail(mail))return lerr("Enter a valid email");if(w.length<6)return lerr("Use at least 6 characters");if(w!==$("lockIn2").value)return lerr("Passwords do not match");
+ const{data,error}=await sb.auth.signUp({email:mail,password:w,options:{data:{full_name:name},emailRedirectTo:location.origin+location.pathname}});if(error)return lerr(em(error));
+ if(!data.session){setMode("in");$("lUser").value=mail;return lerr("Account created. Check your email and click the confirmation link, then sign in.",true)}
+ await enter(data.session)}
+async function doForgot(){const mail=$("aMail").value.trim().toLowerCase();if(!okMail(mail))return lerr("Enter a valid email");
+ const{error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:location.origin+location.pathname});if(error)return lerr(em(error));lerr("If this email is registered, a reset link has been sent.",true)}
+async function doReset(){const w=$("fPass").value;if(w.length<6)return lerr("Use at least 6 characters");
+ const{error}=await sb.auth.updateUser({password:w});if(error)return lerr(em(error));rec=false;await sb.auth.signOut();setMode("in");lerr("Password changed. Please sign in.",true)}
+$("tabIn").onclick=()=>setMode("in");$("tabReg").onclick=()=>setMode("reg");$("forgotBtn").onclick=()=>setMode("forgot");
+$("authForm").addEventListener("submit",async e=>{e.preventDefault();if(!sb)return lerr(cfgMsg());
+ $("lockBtn").disabled=true;try{await(mode==="in"?doSignIn():mode==="reg"?doReg():mode==="forgot"?doForgot():doReset())}catch(x){lerr("Something went wrong. Please try again.")}$("lockBtn").disabled=false});
+$("pinForm").addEventListener("submit",async e=>{e.preventDefault();const w=$("pinNew").value;if(!sb||!uid)return;if(w.length<6)return toast("Use at least 6 characters");
+ const{error}=await sb.auth.updateUser({password:w});if(error)return toast(em(error));e.target.reset();toast("Password changed.")});
+if(sb){sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){rec=true;lockUp();setMode("reset")}});
+ sb.auth.getSession().then(async({data})=>{if(rec){lockUp();setMode("reset");return}if(data.session&&!uid){try{await enter(data.session)}catch(x){lerr("Could not load your data. Check your connection.")}}})}
+addEventListener("pagehide",()=>{if(st)cloudSave()});
+$("lockNow").onclick=$("outBtn").onclick=$("outBtn2").onclick=signOut;
+$("encForm").addEventListener("submit",async e=>{e.preventDefault();const pw=$("encPw").value;if(pw.length<6)return toast("Use at least 6 characters");
+ try{const s=await encBackup(pw);await dl("FinancePro_Encrypted_"+td()+".json",s,s);$("encPw").value=""}catch(x){toast("Export failed")}});
+db=migrate({});
+["jDate","iDate","sDate","xDate"].forEach(i=>$(i).value=td());
+$("bPeriod").value=td().slice(0,7);
+document.documentElement.lang=lang==="tj"?"tg":lang;langBtn();fillProfile();fillSettings();jReset();invDefaults();updateAll();
+lockUp();if(location.hash&&!authHash)go(hashPage());
+</script>
+</body>
+</html>
